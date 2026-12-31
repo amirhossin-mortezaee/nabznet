@@ -1,0 +1,86 @@
+{
+  "name": "nabznet",
+  "productName": "NabzNet",
+  "version": "2.0.0",
+  "description": "نبض نت — مدیریت هوشمند حجم اینترنت برای ویندوز، اندروید و وب",
+  "author": "Amirhossein Mortezaee",
+  "license": "MIT",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "homepage": "https://github.com/amirhossin-mortezaee/nabznet",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/amirhossin-mortezaee/nabznet.git"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "icons": "node scripts/generate-icons.mjs",
+    "desktop:dev": "electron .",
+    "desktop:pack": "electron-builder --win --x64",
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "test": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "@fontsource-variable/vazirmatn": "^6.0.2",
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.0",
+    "png-to-ico": "^3.0.2",
+    "playwright-core": "^1.57.0",
+    "qrcode-generator": "^2.0.4",
+    "sharp": "^0.35.6"
+  },
+  "build": {
+    "appId": "ir.nabznet.desktop",
+    "productName": "NabzNet",
+    "copyright": "Copyright © 2026 Amirhossein Mortezaee",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "desktop/**/*",
+      "server/server-core.cjs",
+      "web/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "NabzNet-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "NabzNet",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "NabzNet-Portable-${version}-${arch}.${ext}"
+    }
+  }
+}

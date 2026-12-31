@@ -1,0 +1,13 @@
+{
+  "appId": "ir.nabznet.app",
+  "appName": "نبض نت",
+  "webDir": "web",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#050811"
+  }
+}

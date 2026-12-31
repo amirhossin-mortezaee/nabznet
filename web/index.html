@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="aurora">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' http: https:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="theme-color" content="#050811" id="themeColorMeta">
+  <meta name="description" content="نبض نت — مدیریت هوشمند حجم اینترنت برای ویندوز و اندروید؛ داشبورد زنده، مدیریت بسته‌ها، سهمیه برنامه‌ها، هشدار هوشمند و همگام‌سازی محلی.">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="نبض نت">
+  <title>نبض نت — مدیریت هوشمند حجم اینترنت</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="preload" href="./assets/fonts/vazirmatn-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/vazirmatn-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">پرش به محتوای اصلی</a>
+
+  <!-- SVG icon sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M22 12h-4l-3 7L9 5l-3 7H2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="3.5"/><rect x="3" y="14" width="7" height="7" rx="3.5"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 11l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 8l5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 18l-6-6 6-6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="13.5" rx="2.5"/><path d="M8 21h8M12 17v4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 8.5a15 15 0 0 1 19 0M5.5 12.5a10.5 10.5 0 0 1 13 0M8.5 16.5a5.8 5.8 0 0 1 7 0"/><circle cx="12" cy="20" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 8.5A7 7 0 0 1 19.2 10M17.9 15.5A7 7 0 0 1 4.8 14"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-3.6 8-10V5.5L12 2 4 5.5V12c0 6.4 8 10 8 10Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18h1.5a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H19a2 2 0 0 0 2-2A8.6 8.6 0 0 0 12 3Z"/><circle cx="7.5" cy="11" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="14.5" cy="7.5" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3.5"/><path d="M4 5.5v6c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5v-6M4 11.5v6c0 1.9 3.6 3.5 8 3.5s8-1.6 8-3.5v-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5h.01"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.8 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4.5M12 17.5h.01"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.6 4.6L18 9.2l-4.4 1.6L12 15.4l-1.6-4.6L6 9.2l4.4-1.6L12 3ZM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15ZM5 14l.6 1.7 1.7.6-1.7.6L5 18.6l-.6-1.7-1.7-.6 1.7-.6L5 14Z"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5a15 15 0 0 1 0 19M12 2.5a15 15 0 0 0 0 19"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a2 2 0 0 1 2 2v1.5"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M16 14h2"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20v.01M20 20v.01M20 17v.01M17 20v.01"/></symbol>
+  </svg>
+
+  <!-- Ambient background -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="bg-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+
+  <!-- Electron custom title bar -->
+  <div class="window-bar" id="windowBar" aria-hidden="true">
+    <span class="window-bar-mark"><svg class="icon"><use href="#i-pulse"></use></svg></span>
+    <span class="window-bar-title">NabzNet</span>
+    <span class="window-bar-version" dir="ltr">v2.0.0</span>
+    <span class="window-bar-chip"><i></i> پایش زنده ویندوز</span>
+  </div>
+
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="ناوبری اصلی">
+      <a class="brand" href="#dashboard" data-tab-jump="dashboard" aria-label="نبض نت — داشبورد">
+        <span class="brand-mark">
+          <svg class="icon"><use href="#i-pulse"></use></svg>
+        </span>
+        <span class="brand-copy">
+          <strong class="brand-name">نبض نت</strong>
+          <span class="brand-tag">NabzNet 2.0 • پایش هوشمند</span>
+        </span>
+      </a>
+
+      <nav class="nav-list" aria-label="بخش‌های برنامه">
+        <span class="nav-caption">فضای کاری</span>
+        <button class="nav-btn active" type="button" data-tab="dashboard">
+          <svg class="icon"><use href="#i-grid"></use></svg>
+          <span>داشبورد زنده</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="packages">
+          <svg class="icon"><use href="#i-box"></use></svg>
+          <span>بسته‌های اینترنت</span>
+          <span class="nav-count" id="navPkgCount">۰</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="apps">
+          <svg class="icon"><use href="#i-apps"></use></svg>
+          <span>مصرف برنامه‌ها</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="alerts">
+          <svg class="icon"><use href="#i-bell"></use></svg>
+          <span>هشدارها و گزارش</span>
+          <span class="nav-badge" id="alertBadgeSide" hidden>۰</span>
+        </button>
+        <button class="nav-btn" type="button" data-tab="settings">
+          <svg class="icon"><use href="#i-settings"></use></svg>
+          <span>دستگاه‌ها و تنظیمات</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="monitor-card">
+          <div class="monitor-row">
+            <span class="live-dot" id="connDotSide"></span>
+            <strong id="connTextSide">حالت محلی</strong>
+          </div>
+          <p id="connSubSide">برای پایش زنده، نسخه ویندوز را اجرا کنید.</p>
+        </div>
+        <button class="btn btn-soft btn-block" type="button" id="installBtnSide" hidden>
+          <svg class="icon"><use href="#i-download"></use></svg>
+          <span>نصب برنامه</span>
+        </button>
+        <a class="side-link" href="https://github.com/amirhossin-mortezaee/nabznet" target="_blank" rel="noopener noreferrer">
+          <svg class="icon"><use href="#i-github"></use></svg>
+          <span>مخزن گیت‌هاب</span>
+          <span class="side-link-en" dir="ltr">GitHub</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <a class="brand brand-mobile" href="#dashboard" data-tab-jump="dashboard" aria-label="نبض نت">
+        <span class="brand-mark"><svg class="icon"><use href="#i-pulse"></use></svg></span>
+        <span class="brand-copy">
+          <strong class="brand-name">نبض نت</strong>
+          <span class="brand-tag">NabzNet 2.0</span>
+        </span>
+      </a>
+      <div class="mobile-status" id="mobileConnBadge">
+        <span class="live-dot" id="connDotMobile"></span>
+        <span id="connTextMobile">محلی</span>
+      </div>
+    </header>
+
+    <div class="main-wrap">
+      <main class="main" id="main">
+        <header class="topbar">
+          <div class="page-title">
+            <span class="eyebrow" id="viewEyebrow">مرکز کنترل</span>
+            <h1 id="viewTitle">داشبورد زنده</h1>
+            <p id="viewSubtitle">تصویر کامل مصرف اینترنت ویندوز و اندروید در یک نگاه</p>
+          </div>
+          <div class="topbar-actions">
+            <div class="seg-control" id="deviceFilterControl" role="group" aria-label="فیلتر دستگاه">
+              <button class="seg-btn active" type="button" data-device="all">همه</button>
+              <button class="seg-btn" type="button" data-device="windows">ویندوز</button>
+              <button class="seg-btn" type="button" data-device="android">اندروید</button>
+            </div>
+            <button class="btn btn-primary" type="button" data-action="open-log">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+              <span>ثبت مصرف</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="alertBanner"></div>
+
+        <!-- ===================== DASHBOARD ===================== -->
+        <section class="view active" id="view-dashboard" data-view="dashboard">
+          <div class="hero-grid">
+            <article class="card hero-card">
+              <div class="hero-head">
+                <div class="hero-heading">
+                  <span class="eyebrow eyebrow-accent" id="heroPkgTag">بسته فعال</span>
+                  <h2 id="heroPkgName">—</h2>
+                  <p id="heroPkgMeta">—</p>
+                </div>
+                <div class="hero-head-actions">
+                  <span class="badge badge-ok" id="heroStatus">وضعیت مناسب</span>
+                  <button class="btn btn-soft btn-sm" type="button" data-tab-jump="packages">
+                    <span>مدیریت بسته‌ها</span>
+                    <svg class="icon"><use href="#i-arrow-left"></use></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-body">
+                <div class="gauge-wrap">
+                  <svg viewBox="0 0 220 220" role="img" aria-label="نمودار مصرف بسته فعال">
+                    <defs>
+                      <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#35f0d0" id="gStop1"/>
+                        <stop offset="100%" stop-color="#4f9cff" id="gStop2"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="gauge-track" cx="110" cy="110" r="88"/>
+                    <circle class="gauge-fill" id="gaugeFill" cx="110" cy="110" r="88" stroke="url(#gaugeGrad)" stroke-dasharray="552.92" stroke-dashoffset="552.92"/>
+                  </svg>
+                  <div class="gauge-center">
+                    <span class="gauge-pct" id="gaugePct">۰٪ مصرف</span>
+                    <strong class="gauge-value" id="gaugeRem">۰</strong>
+                    <span class="gauge-unit">گیگابایت باقی‌مانده</span>
+                  </div>
+                </div>
+
+                <div class="hero-side">
+                  <div class="hero-metrics">
+                    <div class="metric">
+                      <span>کل حجم بسته</span>
+                      <strong id="heroTotal">—</strong>
+                    </div>
+                    <div class="metric">
+                      <span>مصرف‌شده</span>
+                      <strong id="heroUsed">—</strong>
+                    </div>
+                    <div class="metric metric-win">
+                      <span>سهم ویندوز</span>
+                      <strong id="heroWinShare">—</strong>
+                    </div>
+                    <div class="metric metric-and">
+                      <span>سهم اندروید</span>
+                      <strong id="heroAndShare">—</strong>
+                    </div>
+                  </div>
+
+                  <div class="share-block">
+                    <div class="share-labels">
+                      <span><i class="legend-dot win"></i>ویندوز <b id="shareWinPct">۰٪</b></span>
+                      <span><i class="legend-dot and"></i>اندروید <b id="shareAndPct">۰٪</b></span>
+                    </div>
+                    <div class="share-bar" aria-hidden="true">
+                      <span class="share-seg win" id="shareWinBar"></span>
+                      <span class="share-seg and" id="shareAndBar"></span>
+                    </div>
+                  </div>
+
+                  <div class="hero-foot">
+                    <span class="hero-period">
+                      <svg class="icon"><use href="#i-calendar"></use></svg>
+                      <span id="heroPeriod">—</span>
+                    </span>
+                    <span class="hero-daily" id="heroDaily">سقف روزانه: —</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card speed-card" id="speedCard">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-activity"></use></svg></span>
+                  <div>
+                    <h3>ترافیک لحظه‌ای</h3>
+                    <p id="speedSource">در حال بررسی اتصال…</p>
+                  </div>
+                </div>
+                <span class="badge" id="sessionBadge">نشست: ۰ مگابایت</span>
+              </div>
+
+              <div class="speed-grid">
+                <div class="speed-box download">
+                  <div class="speed-label">
+                    <span class="speed-arrow"><svg class="icon"><use href="#i-download"></use></svg></span>
+                    <span>دانلود</span>
+                  </div>
+                  <div class="speed-value">
+                    <strong id="dlSpeed">۰</strong>
+                    <span id="dlUnit">کیلوبایت/ثانیه</span>
+                  </div>
+                </div>
+                <div class="speed-box upload">
+                  <div class="speed-label">
+                    <span class="speed-arrow"><svg class="icon"><use href="#i-upload"></use></svg></span>
+                    <span>آپلود</span>
+                  </div>
+                  <div class="speed-value">
+                    <strong id="ulSpeed">۰</strong>
+                    <span id="ulUnit">کیلوبایت/ثانیه</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sparkline-box">
+                <svg id="sparklineSvg" viewBox="0 0 400 84" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.34"/>
+                      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="sparkStroke" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="var(--accent-2)"/>
+                      <stop offset="100%" stop-color="var(--accent)"/>
+                    </linearGradient>
+                  </defs>
+                  <path id="sparkArea" fill="url(#sparkFill)" d=""/>
+                  <path id="sparkLine" fill="none" stroke="url(#sparkStroke)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" d=""/>
+                  <circle id="sparkDot" cx="400" cy="78" r="3.6" fill="var(--accent)" opacity="0"/>
+                </svg>
+                <span class="spark-empty" id="sparkEmpty">نمودار زنده پس از دریافت اولین نمونه‌ها ظاهر می‌شود</span>
+              </div>
+
+              <div class="speed-foot">
+                <span class="live-status"><i class="live-dot" id="liveDot"></i><span id="liveStatusText">در حال اتصال…</span></span>
+                <span id="totalTrafficText">مجموع دریافتی: ۰</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="card kpi-card kpi-today">
+              <div class="kpi-top">
+                <span>مصرف امروز</span>
+                <span class="icon-tile sm"><svg class="icon"><use href="#i-zap"></use></svg></span>
+              </div>
+              <strong class="kpi-val" id="kpiToday">۰ GB</strong>
+              <div class="mini-bar"><span id="kpiTodayBar"></span></div>
+              <span class="kpi-foot" id="kpiTodayFoot">سقف روزانه: —</span>
+            </article>
+
+            <article class="card kpi-card kpi-avg">
+              <div class="kpi-top">
+                <span>میانگین ۷ روز اخیر</span>
+                <span class="icon-tile sm"><svg class="icon"><use href="#i-trend"></use></svg></span>
+              </div>
+              <strong class="kpi-val" id="kpiAvg">۰ GB</strong>
+              <div class="mini-bar"><span id="kpiAvgBar" style="width:35%"></span></div>
+              <span class="kpi-foot" id="kpiAvgFoot">بر اساس تاریخچه مصرف روزانه</span>
+            </article>
+
+            <article class="card kpi-card kpi-days">
+              <div class="kpi-top">
+                <span>روزهای باقی‌مانده</span>
+                <span class="icon-tile sm"><svg class="icon"><use href="#i-calendar"></use></svg></span>
+              </div>
+              <strong class="kpi-val" id="kpiDays">۰ روز</strong>
+              <div class="mini-bar"><span id="kpiDaysBar" style="width:50%"></span></div>
+              <span class="kpi-foot" id="kpiEndDate">تاریخ پایان: —</span>
+            </article>
+
+            <article class="card kpi-card kpi-forecast">
+              <div class="kpi-top">
+                <span>پیش‌بینی اتمام حجم</span>
+                <span class="icon-tile sm"><svg class="icon"><use href="#i-shield"></use></svg></span>
+              </div>
+              <strong class="kpi-val" id="kpiForecast">—</strong>
+              <div class="mini-bar"><span id="kpiForecastBar" style="width:50%"></span></div>
+              <span class="kpi-foot" id="kpiForecastNote">تحلیل هوشمند نرخ مصرف</span>
+            </article>
+          </div>
+
+          <div class="dash-bottom">
+            <article class="card chart-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-activity"></use></svg></span>
+                  <div>
+                    <h3>روند مصرف روزانه</h3>
+                    <p>تفکیک سهم ویندوز و اندروید در بازه انتخابی</p>
+                  </div>
+                </div>
+                <div class="chart-controls">
+                  <div class="chart-legend" aria-label="راهنمای نمودار">
+                    <span><i class="legend-dot win"></i>ویندوز</span>
+                    <span><i class="legend-dot and"></i>اندروید</span>
+                  </div>
+                  <div class="seg-control seg-sm" id="rangeControl" role="group" aria-label="بازه زمانی">
+                    <button class="seg-btn active" type="button" data-range="7">۷ روز</button>
+                    <button class="seg-btn" type="button" data-range="14">۱۴ روز</button>
+                    <button class="seg-btn" type="button" data-range="30">۳۰ روز</button>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-wrap">
+                <svg id="usageChart" viewBox="0 0 700 270" role="img" aria-label="نمودار مصرف روزانه"></svg>
+              </div>
+            </article>
+
+            <article class="card top-apps-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-apps"></use></svg></span>
+                  <div>
+                    <h3>پرمصرف‌ترین برنامه‌ها</h3>
+                    <p>مرتب‌شده بر اساس حجم مصرفی</p>
+                  </div>
+                </div>
+                <button class="btn btn-soft btn-sm" type="button" data-tab-jump="apps">همه برنامه‌ها</button>
+              </div>
+              <div id="topAppsList" class="top-apps-list"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ===================== PACKAGES ===================== -->
+        <section class="view" id="view-packages" data-view="packages">
+          <div class="section-strip">
+            <div class="strip-copy">
+              <span class="icon-tile"><svg class="icon"><use href="#i-wallet"></use></svg></span>
+              <div>
+                <h2>کیف بسته‌های اینترنت</h2>
+                <p id="packagesSummary">بسته‌های فعال و ذخیره‌شده خود را مدیریت کنید.</p>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="button" data-action="open-package-modal">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+              <span>افزودن بسته</span>
+            </button>
+          </div>
+          <div class="grid-3" id="packagesGrid"></div>
+          <div class="empty-state" id="packagesEmpty" hidden>
+            <span class="empty-icon"><svg class="icon"><use href="#i-box"></use></svg></span>
+            <h3>بسته‌ای در این فیلتر نیست</h3>
+            <p>فیلتر دستگاه را تغییر دهید یا یک بسته اینترنت جدید اضافه کنید.</p>
+            <button class="btn btn-primary" type="button" data-action="open-package-modal">افزودن بسته جدید</button>
+          </div>
+        </section>
+
+        <!-- ===================== APPS ===================== -->
+        <section class="view" id="view-apps" data-view="apps">
+          <div class="section-strip">
+            <div class="strip-copy">
+              <span class="icon-tile"><svg class="icon"><use href="#i-apps"></use></svg></span>
+              <div>
+                <h2>کنترل سهمیه برنامه‌ها</h2>
+                <p id="appsSummary">برای هر برنامه سقف مصرف تعیین کنید و مصرف را دقیق ثبت کنید.</p>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="button" data-action="open-app-modal">
+              <svg class="icon"><use href="#i-plus"></use></svg>
+              <span>افزودن برنامه</span>
+            </button>
+          </div>
+          <div class="grid-3" id="appsGrid"></div>
+          <div class="empty-state" id="appsEmpty" hidden>
+            <span class="empty-icon"><svg class="icon"><use href="#i-apps"></use></svg></span>
+            <h3>برنامه‌ای ثبت نشده است</h3>
+            <p>فیلتر دستگاه را تغییر دهید یا اولین برنامه تحت پایش را اضافه کنید.</p>
+            <button class="btn btn-primary" type="button" data-action="open-app-modal">افزودن برنامه</button>
+          </div>
+        </section>
+
+        <!-- ===================== ALERTS & LOGS ===================== -->
+        <section class="view" id="view-alerts" data-view="alerts">
+          <div class="alerts-layout">
+            <article class="card rules-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-bell"></use></svg></span>
+                  <div>
+                    <h3>قوانین هشدار هوشمند</h3>
+                    <p>پیش از اتمام ناگهانی بسته یا مصرف آزاد، به شما اطلاع می‌دهیم</p>
+                  </div>
+                </div>
+              </div>
+              <div class="rules-list">
+                <label class="switch-row">
+                  <span class="switch-copy">
+                    <strong>هشدار ۵۰ درصد مصرف</strong>
+                    <small>اطلاع‌رسانی ملایم در نیمه راه بسته</small>
+                  </span>
+                  <input type="checkbox" class="switch-input" data-rule="w50">
+                  <span class="switch-slider" aria-hidden="true"></span>
+                </label>
+                <label class="switch-row">
+                  <span class="switch-copy">
+                    <strong>هشدار ۷۵ درصد مصرف</strong>
+                    <small>پیشنهاد کاهش کیفیت ویدیو و توقف دانلودها</small>
+                  </span>
+                  <input type="checkbox" class="switch-input" data-rule="w75">
+                  <span class="switch-slider" aria-hidden="true"></span>
+                </label>
+                <label class="switch-row">
+                  <span class="switch-copy">
+                    <strong>هشدار بحرانی ۹۰ درصد</strong>
+                    <small>اعلام وضعیت قرمز برای جلوگیری از هزینه اضافه</small>
+                  </span>
+                  <input type="checkbox" class="switch-input" data-rule="w90">
+                  <span class="switch-slider" aria-hidden="true"></span>
+                </label>
+                <div class="switch-row">
+                  <span class="switch-copy">
+                    <strong>سقف مصرف روزانه</strong>
+                    <small>در صورت عبور از این مقدار، هشدار نمایش داده می‌شود</small>
+                  </span>
+                  <div class="inline-input">
+                    <input class="input input-num" type="number" id="dailyCapInput" inputmode="decimal" step="0.5" min="0.5" aria-label="سقف مصرف روزانه به گیگابایت">
+                    <span>GB</span>
+                  </div>
+                </div>
+              </div>
+              <div class="rules-foot">
+                <span class="rules-note"><svg class="icon"><use href="#i-info"></use></svg> هشدارها در برنامه و در صورت اجازه، به‌صورت اعلان سیستم نمایش داده می‌شوند.</span>
+                <button class="btn btn-soft btn-sm" type="button" data-action="request-notif" id="notifButton">
+                  <svg class="icon"><use href="#i-bell"></use></svg>
+                  <span id="notifButtonLabel">فعال‌سازی اعلان</span>
+                </button>
+              </div>
+            </article>
+
+            <article class="card active-alerts-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-activity"></use></svg></span>
+                  <div>
+                    <h3>هشدارهای فعال</h3>
+                    <p>بر اساس وضعیت واقعی بسته‌ها و برنامه‌های شما</p>
+                  </div>
+                </div>
+              </div>
+              <div id="activeAlertsPanel" class="active-alerts"></div>
+            </article>
+          </div>
+
+          <article class="card logs-card">
+            <div class="card-head logs-head">
+              <div class="title-cluster">
+                <span class="icon-tile"><svg class="icon"><use href="#i-clock"></use></svg></span>
+                <div>
+                  <h3>تاریخچه ثبت مصرف</h3>
+                  <p id="logsSummary">تمام فعالیت‌های ثبت‌شده روی ویندوز و اندروید</p>
+                </div>
+              </div>
+              <div class="logs-tools">
+                <div class="search-box">
+                  <svg class="icon"><use href="#i-search"></use></svg>
+                  <input class="input" id="logSearch" type="search" placeholder="جستجو در برنامه یا یادداشت…" autocomplete="off" aria-label="جستجو در تاریخچه">
+                </div>
+                <button class="btn btn-soft" type="button" data-action="export-csv">
+                  <svg class="icon"><use href="#i-download"></use></svg>
+                  <span>خروجی CSV</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="logs-table">
+                <thead>
+                  <tr>
+                    <th>تاریخ و ساعت</th>
+                    <th>دستگاه</th>
+                    <th>بسته</th>
+                    <th>برنامه</th>
+                    <th>حجم</th>
+                    <th>یادداشت</th>
+                    <th><span class="sr-only">عملیات</span></th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="logs-cards" id="logsCards"></div>
+          </article>
+        </section>
+
+        <!-- ===================== SETTINGS ===================== -->
+        <section class="view" id="view-settings" data-view="settings">
+          <div class="settings-grid">
+            <article class="card connect-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-monitor"></use></svg></span>
+                  <div>
+                    <h3>اتصال ویندوز و موبایل</h3>
+                    <p>همگام‌سازی خودکار روی شبکه وای‌فای مشترک</p>
+                  </div>
+                </div>
+                <span class="badge" id="serverStatusBadge">بررسی وضعیت…</span>
+              </div>
+
+              <div class="server-info" id="serverInfoBox"></div>
+
+              <div class="lan-box" id="lanUrlsBox"></div>
+
+              <form class="connect-form" id="serverConnectForm" novalidate hidden>
+                <label class="field-label" for="serverUrlInput">آدرس سرور ویندوز</label>
+                <div class="input-group">
+                  <input class="input" id="serverUrlInput" type="url" dir="ltr" inputmode="url" autocomplete="off" placeholder="http://192.168.1.10:8765">
+                  <button class="btn btn-primary" type="submit">ذخیره و اتصال</button>
+                </div>
+                <p class="field-hint" id="connectionHint">آدرس نمایش‌داده‌شده در بخش «دستگاه‌ها» روی نسخه ویندوز را وارد کنید.</p>
+                <div class="form-inline-actions">
+                  <button class="btn btn-soft btn-sm" type="button" data-action="test-server">
+                    <svg class="icon"><use href="#i-activity"></use></svg>
+                    <span>تست اتصال</span>
+                  </button>
+                  <button class="btn btn-ghost btn-sm" type="button" data-action="clear-server">حذف آدرس ذخیره‌شده</button>
+                </div>
+              </form>
+
+              <div class="connect-actions" id="connectActions">
+                <button class="btn btn-soft" type="button" data-action="sync-now">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  <span>همگام‌سازی دستی</span>
+                </button>
+                <span class="sync-meta" id="syncMeta">آخرین همگام‌سازی: —</span>
+              </div>
+            </article>
+
+            <article class="card theme-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-palette"></use></svg></span>
+                  <div>
+                    <h3>ظاهر و شخصی‌سازی</h3>
+                    <p>رنگ تأکیدی رابط کاربری را انتخاب کنید</p>
+                  </div>
+                </div>
+              </div>
+              <div class="theme-grid" role="group" aria-label="انتخاب تم">
+                <button class="theme-swatch" type="button" data-theme-pick="aurora">
+                  <span class="swatch-preview aurora"><i></i><i></i><i></i></span>
+                  <span class="swatch-copy"><strong>شفق قطبی</strong><small>فیروزه‌ای و آبی</small></span>
+                  <span class="swatch-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+                </button>
+                <button class="theme-swatch" type="button" data-theme-pick="violet">
+                  <span class="swatch-preview violet"><i></i><i></i><i></i></span>
+                  <span class="swatch-copy"><strong>کهکشان بنفش</strong><small>بنفش و صورتی</small></span>
+                  <span class="swatch-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+                </button>
+                <button class="theme-swatch" type="button" data-theme-pick="emerald">
+                  <span class="swatch-preview emerald"><i></i><i></i><i></i></span>
+                  <span class="swatch-copy"><strong>زمرد بارانی</strong><small>سبز و فیروزه‌ای</small></span>
+                  <span class="swatch-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+                </button>
+                <button class="theme-swatch" type="button" data-theme-pick="amber">
+                  <span class="swatch-preview amber"><i></i><i></i><i></i></span>
+                  <span class="swatch-copy"><strong>غروب کهربایی</strong><small>طلایی و مرجانی</small></span>
+                  <span class="swatch-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+                </button>
+              </div>
+            </article>
+
+            <article class="card backup-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-database"></use></svg></span>
+                  <div>
+                    <h3>پشتیبان‌گیری و انتقال داده‌ها</h3>
+                    <p>اطلاعات شما فقط روی دستگاه‌های خودتان نگهداری می‌شود</p>
+                  </div>
+                </div>
+              </div>
+              <div class="data-summary">
+                <div><span>بسته‌ها</span><strong id="summaryPackages">۰</strong></div>
+                <div><span>برنامه‌ها</span><strong id="summaryApps">۰</strong></div>
+                <div><span>رکورد مصرف</span><strong id="summaryLogs">۰</strong></div>
+                <div><span>حجم کل ثبت‌شده</span><strong id="summaryTotal">۰ GB</strong></div>
+              </div>
+              <div class="backup-actions">
+                <button class="btn btn-soft" type="button" data-action="export-json">
+                  <svg class="icon"><use href="#i-download"></use></svg>
+                  <span>دانلود بکاپ JSON</span>
+                </button>
+                <button class="btn btn-soft" type="button" data-action="import-json">
+                  <svg class="icon"><use href="#i-upload"></use></svg>
+                  <span>بازیابی بکاپ</span>
+                </button>
+                <input type="file" id="importFile" accept="application/json,.json" hidden>
+                <button class="btn btn-danger-soft" type="button" data-action="reset-data">
+                  <svg class="icon"><use href="#i-refresh"></use></svg>
+                  <span>بازنشانی اطلاعات</span>
+                </button>
+              </div>
+              <p class="field-hint">بازنشانی، داده‌های نمونه را جایگزین می‌کند. پیش از آن در صورت نیاز بکاپ بگیرید.</p>
+            </article>
+
+            <article class="card about-card">
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-sparkles"></use></svg></span>
+                  <div>
+                    <h3>درباره نبض نت</h3>
+                    <p>پایش هوشمند حجم اینترنت برای ویندوز، اندروید و وب</p>
+                  </div>
+                </div>
+                <span class="badge badge-accent" dir="ltr">v2.0.0</span>
+              </div>
+              <p class="about-text">نبض نت یک برنامه محلی و حریم‌خصوصی‌محور است؛ بدون حساب کاربری، بدون تبلیغات و بدون ارسال داده به سرورهای بیرونی. نسخه ویندوز سرعت واقعی کارت شبکه را می‌خواند و نسخه موبایل از طریق وای‌فای به همان سرور متصل می‌شود.</p>
+              <div class="about-links">
+                <a class="link-pill" href="https://github.com/amirhossin-mortezaee/nabznet" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-github"></use></svg> مخزن گیت‌هاب
+                </a>
+                <a class="link-pill" href="https://github.com/amirhossin-mortezaee/nabznet/releases/latest" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-download"></use></svg> دریافت نسخه‌ها
+                </a>
+                <a class="link-pill" href="https://amirhossin-mortezaee.github.io/nabznet/" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-globe"></use></svg> نسخه وب
+                </a>
+              </div>
+              <div class="shortcut-list" aria-label="میانبرهای صفحه‌کلید">
+                <span><kbd>Ctrl</kbd> + <kbd>N</kbd> ثبت سریع مصرف</span>
+                <span><kbd>Ctrl</kbd> + <kbd>۱…۵</kbd> جابه‌جایی بین بخش‌ها</span>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile bottom dock -->
+  <nav class="mobile-dock" aria-label="ناوبری موبایل">
+    <button class="dock-btn active" type="button" data-tab="dashboard">
+      <svg class="icon"><use href="#i-grid"></use></svg>
+      <span>داشبورد</span>
+    </button>
+    <button class="dock-btn" type="button" data-tab="packages">
+      <svg class="icon"><use href="#i-box"></use></svg>
+      <span>بسته‌ها</span>
+    </button>
+    <button class="dock-btn" type="button" data-tab="apps">
+      <svg class="icon"><use href="#i-apps"></use></svg>
+      <span>برنامه‌ها</span>
+    </button>
+    <button class="dock-btn" type="button" data-tab="alerts">
+      <svg class="icon"><use href="#i-bell"></use></svg>
+      <span>هشدارها</span>
+      <i class="dock-dot" id="dockAlertDot" hidden></i>
+    </button>
+    <button class="dock-btn" type="button" data-tab="settings">
+      <svg class="icon"><use href="#i-settings"></use></svg>
+      <span>تنظیمات</span>
+    </button>
+  </nav>
+
+  <div class="chart-tooltip" id="chartTooltip" role="status" aria-live="polite"></div>
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- Modal: quick log usage -->
+  <div class="modal-layer" id="logModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+      <div class="modal-head">
+        <div class="title-cluster">
+          <span class="icon-tile"><svg class="icon"><use href="#i-plus"></use></svg></span>
+          <div>
+            <h3 id="logModalTitle">ثبت مصرف اینترنت</h3>
+            <p>مصرف جدید را به بسته و برنامه موردنظر اختصاص دهید</p>
+          </div>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-modal" data-modal="logModal" aria-label="بستن">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="logForm" novalidate>
+        <div class="quick-amounts" aria-label="مقادیر سریع">
+          <button type="button" data-action="quick-log" data-amount="100" data-unit="MB">+ ۱۰۰ مگابایت</button>
+          <button type="button" data-action="quick-log" data-amount="500" data-unit="MB">+ ۵۰۰ مگابایت</button>
+          <button type="button" data-action="quick-log" data-amount="1" data-unit="GB">+ ۱ گیگابایت</button>
+          <button type="button" data-action="quick-log" data-amount="2" data-unit="GB">+ ۲ گیگابایت</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="logAmount">مقدار مصرف</label>
+            <div class="input-group compact">
+              <input class="input" id="logAmount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="مثلاً 500" required>
+              <select class="input input-select" id="logUnit" aria-label="واحد مصرف">
+                <option value="MB">مگابایت</option>
+                <option value="GB" selected>گیگابایت</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="logDevice">دستگاه</label>
+            <select class="input input-select" id="logDevice">
+              <option value="windows">ویندوز</option>
+              <option value="android">اندروید</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="logPackage">بسته اینترنت</label>
+            <select class="input input-select" id="logPackage"></select>
+          </div>
+          <div class="form-group">
+            <label for="logApp">برنامه (اختیاری)</label>
+            <select class="input input-select" id="logApp"></select>
+          </div>
+          <div class="form-group form-span">
+            <label for="logNote">یادداشت کوتاه</label>
+            <input class="input" id="logNote" type="text" maxlength="90" placeholder="مثلاً دانلود آپدیت ویندوز یا مشاهده ویدیو">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-action="close-modal" data-modal="logModal">انصراف</button>
+          <button class="btn btn-primary" type="submit">ثبت مصرف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: add package -->
+  <div class="modal-layer" id="pkgModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pkgModalTitle">
+      <div class="modal-head">
+        <div class="title-cluster">
+          <span class="icon-tile"><svg class="icon"><use href="#i-box"></use></svg></span>
+          <div>
+            <h3 id="pkgModalTitle">افزودن بسته اینترنت</h3>
+            <p>مشخصات بسته و اعتبار زمانی آن را وارد کنید</p>
+          </div>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-modal" data-modal="pkgModal" aria-label="بستن">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="pkgForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group form-span">
+            <label for="pkgName">نام بسته</label>
+            <input class="input" id="pkgName" type="text" maxlength="60" placeholder="مثلاً اینترنت ماهانه ۳۰ گیگ" required>
+          </div>
+          <div class="form-group">
+            <label for="pkgCarrier">اپراتور / نوع شبکه</label>
+            <select class="input input-select" id="pkgCarrier">
+              <option>همراه اول</option>
+              <option>ایرانسل</option>
+              <option>رایتل</option>
+              <option>شاتل</option>
+              <option>مخابرات</option>
+              <option>وای‌فای خانگی</option>
+              <option selected>سفارشی</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pkgDevice">دستگاه اصلی</label>
+            <select class="input input-select" id="pkgDevice">
+              <option value="all">مشترک (ویندوز و اندروید)</option>
+              <option value="windows">ویندوز</option>
+              <option value="android">اندروید</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="pkgTotal">حجم کل (گیگابایت)</label>
+            <input class="input" id="pkgTotal" type="number" inputmode="decimal" step="0.5" min="0.5" value="30" required>
+          </div>
+          <div class="form-group">
+            <label for="pkgUsed">مصرف‌شده فعلی (گیگابایت)</label>
+            <input class="input" id="pkgUsed" type="number" inputmode="decimal" step="0.1" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label for="pkgDays">مدت اعتبار (روز)</label>
+            <input class="input" id="pkgDays" type="number" inputmode="numeric" min="1" max="3650" value="30">
+          </div>
+          <div class="form-group">
+            <label for="pkgCap">سقف مصرف روزانه (گیگابایت)</label>
+            <input class="input" id="pkgCap" type="number" inputmode="decimal" step="0.5" min="0.1" value="2">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-action="close-modal" data-modal="pkgModal">انصراف</button>
+          <button class="btn btn-primary" type="submit">ذخیره و فعال‌سازی</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: add app -->
+  <div class="modal-layer" id="appModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="appModalTitle">
+      <div class="modal-head">
+        <div class="title-cluster">
+          <span class="icon-tile"><svg class="icon"><use href="#i-apps"></use></svg></span>
+          <div>
+            <h3 id="appModalTitle">افزودن برنامه به پایش</h3>
+            <p>سقف مصرف ماهانه و پلتفرم برنامه را مشخص کنید</p>
+          </div>
+        </div>
+        <button class="icon-btn" type="button" data-action="close-modal" data-modal="appModal" aria-label="بستن">
+          <svg class="icon"><use href="#i-x"></use></svg>
+        </button>
+      </div>
+      <form id="appForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group form-span">
+            <label for="appName">نام برنامه</label>
+            <input class="input" id="appName" type="text" maxlength="50" placeholder="مثلاً YouTube یا Steam" required>
+          </div>
+          <div class="form-group">
+            <label for="appDevice">پلتفرم</label>
+            <select class="input input-select" id="appDevice">
+              <option value="windows">ویندوز</option>
+              <option value="android">اندروید</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="appCategory">دسته‌بندی</label>
+            <select class="input input-select" id="appCategory">
+              <option>مرورگر</option>
+              <option>شبکه اجتماعی</option>
+              <option>ویدیو و استریم</option>
+              <option>بازی</option>
+              <option>پیام‌رسان</option>
+              <option>سیستمی</option>
+              <option>سایر</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="appUsed">مصرف فعلی (گیگابایت)</label>
+            <input class="input" id="appUsed" type="number" inputmode="decimal" step="0.1" min="0" value="0">
+          </div>
+          <div class="form-group">
+            <label for="appLimit">سقف مجاز ماهانه (گیگابایت)</label>
+            <input class="input" id="appLimit" type="number" inputmode="decimal" step="0.5" min="0.5" value="5" required>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-action="close-modal" data-modal="appModal">انصراف</button>
+          <button class="btn btn-primary" type="submit">افزودن برنامه</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: confirm -->
+  <div class="modal-layer" id="confirmModal" hidden>
+    <div class="modal-card modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <div class="confirm-body">
+        <span class="confirm-icon" id="confirmIcon"><svg class="icon"><use href="#i-alert"></use></svg></span>
+        <div>
+          <h3 id="confirmTitle">تأیید عملیات</h3>
+          <p id="confirmMessage"></p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-action="close-modal" data-modal="confirmModal">انصراف</button>
+        <button class="btn btn-danger" type="button" id="confirmOkBtn" data-action="confirm-ok">تأیید</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">برای استفاده از نبض نت، جاوااسکریپت مرورگر خود را فعال کنید.</div>
+  </noscript>
+
+  <script src="./vendor/qrcode.js" defer></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>

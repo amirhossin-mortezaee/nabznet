@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- NabzNet brand palette (dark UI + teal accent). -->
+    <color name="colorPrimary">#0E1B35</color>
+    <color name="colorPrimaryDark">#050811</color>
+    <color name="colorAccent">#2EE6C5</color>
+    <color name="appBackground">#050811</color>
+    <color name="splashBackground">#050811</color>
+</resources>

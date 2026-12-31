@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">نبض نت</string>
+    <string name="title_activity_main">نبض نت</string>
+    <string name="package_name">ir.nabznet.app</string>
+    <string name="custom_url_scheme">ir.nabznet.app</string>
+</resources>

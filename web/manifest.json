@@ -1,0 +1,72 @@
+{
+  "id": "./",
+  "name": "نبض نت — مدیریت هوشمند حجم اینترنت",
+  "short_name": "نبض نت",
+  "description": "پایش زنده، مدیریت بسته‌های اینترنت، سهمیه برنامه‌ها و هشدار هوشمند مصرف برای ویندوز، اندروید و وب.",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#050811",
+  "theme_color": "#050811",
+  "categories": ["utilities", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "ثبت مصرف",
+      "short_name": "ثبت مصرف",
+      "description": "ثبت سریع مصرف اینترنت",
+      "url": "./?tab=packages",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "هشدارها",
+      "short_name": "هشدارها",
+      "description": "مشاهده هشدارها و تاریخچه مصرف",
+      "url": "./?tab=alerts",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "اتصال ویندوز و موبایل",
+      "short_name": "اتصال",
+      "description": "تنظیمات اتصال و شبکه محلی",
+      "url": "./?tab=settings",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}
