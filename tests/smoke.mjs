@@ -42,7 +42,7 @@ console.log('NabzNet smoke tests');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'web', 'manifest.json'), 'utf8'));
 
-check('package version is 2.0.0', () => assert.equal(pkg.version, '2.0.0'));
+check('package version is 2.0.1', () => assert.equal(pkg.version, '2.0.1'));
 check('web shell files exist', () => {
   for (const f of ['index.html', 'styles.css', 'app.js', 'manifest.json', 'sw.js', 'vendor/qrcode.js', 'icons/icon-192.png', 'icons/icon-512.png']) {
     assert.ok(fs.statSync(path.join(root, 'web', f)).size > 0, `missing web/${f}`);
@@ -91,7 +91,7 @@ try {
     const body = await res.json();
     assert.equal(body.ok, true);
     assert.equal(body.app, 'nabznet');
-    assert.equal(body.version, '2.0.0');
+    assert.equal(body.version, pkg.version);
     assert.equal(body.port, server.port);
   });
 
