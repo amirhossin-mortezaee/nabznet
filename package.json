@@ -17,7 +17,7 @@
     "dev": "node server.js",
     "icons": "node scripts/generate-icons.mjs",
     "desktop:dev": "electron .",
-    "desktop:pack": "electron-builder --win --x64",
+    "desktop:pack": "electron-builder --win --x64 --publish never",
     "android:add": "cap add android",
     "android:sync": "cap sync android",
     "test": "node tests/smoke.mjs"

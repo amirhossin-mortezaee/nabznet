@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, Tray, shell, nativeImage, dialog } = require('electron');
+const { app, BrowserWindow, Menu, Tray, shell, nativeImage, dialog, session } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { startNabzServer } = require('../server/server-core.cjs');
@@ -261,6 +261,14 @@ if (gotLock) {
       app.quit();
       return;
     }
+    // Remove any legacy service worker / cache storage for this origin before
+    // loading, so an older preview registration can never serve stale assets.
+    try {
+      await session.defaultSession.clearStorageData({
+        origin: serverInfo.url,
+        storages: ['serviceworkers', 'cachestorage']
+      });
+    } catch {}
     createWindow();
     createTray();
 

@@ -2195,6 +2195,17 @@
   function registerServiceWorker() {
     if (isNativePlatform()) return;
     if (!('serviceWorker' in navigator)) return;
+    // The packaged Windows app serves assets locally; a service worker there can
+    // hold stale files (or break sub-resource loading in Electron), so disable it
+    // and remove any registration left by earlier preview/browser runs.
+    if (isDesktopShell() || /Electron/i.test(navigator.userAgent)) {
+      try {
+        navigator.serviceWorker.getRegistrations()
+          .then((regs) => regs.forEach((reg) => reg.unregister()))
+          .catch(() => {});
+      } catch {}
+      return;
+    }
     if (!/^https?:$/.test(location.protocol)) return;
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
