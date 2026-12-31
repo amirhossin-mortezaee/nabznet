@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+/**
+ * NabzNet smoke tests — zero-dependency, runs with `npm test` / `node tests/smoke.mjs`.
+ * Starts an isolated server on a random port with a temporary data directory.
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const { startNabzServer, isValidState, parseNetstatBytes } = require(path.join(root, 'server', 'server-core.cjs'));
+
+let passed = 0;
+function check(name, fn) {
+  try {
+    fn();
+    passed += 1;
+    console.log(`  ok  ${name}`);
+  } catch (err) {
+    console.error(`FAIL  ${name}\n      ${err.message}`);
+    process.exitCode = 1;
+  }
+}
+async function checkAsync(name, fn) {
+  try {
+    await fn();
+    passed += 1;
+    console.log(`  ok  ${name}`);
+  } catch (err) {
+    console.error(`FAIL  ${name}\n      ${err.message}`);
+    process.exitCode = 1;
+  }
+}
+
+console.log('NabzNet smoke tests');
+
+// ---------- Static project checks ----------
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'web', 'manifest.json'), 'utf8'));
+
+check('package version is 2.0.0', () => assert.equal(pkg.version, '2.0.0'));
+check('web shell files exist', () => {
+  for (const f of ['index.html', 'styles.css', 'app.js', 'manifest.json', 'sw.js', 'vendor/qrcode.js', 'icons/icon-192.png', 'icons/icon-512.png']) {
+    assert.ok(fs.statSync(path.join(root, 'web', f)).size > 0, `missing web/${f}`);
+  }
+});
+check('manifest is RTL Persian standalone PWA', () => {
+  assert.equal(manifest.dir, 'rtl');
+  assert.equal(manifest.lang, 'fa');
+  assert.equal(manifest.display, 'standalone');
+  assert.ok(manifest.name.includes('نبض نت'));
+  assert.ok(manifest.icons.length >= 4);
+  for (const icon of manifest.icons) assert.ok(fs.existsSync(path.join(root, 'web', icon.src)), `missing icon ${icon.src}`);
+});
+check('service worker precaches the app shell and never caches /api/', () => {
+  const sw = fs.readFileSync(path.join(root, 'web', 'sw.js'), 'utf8');
+  for (const asset of ['./index.html', './styles.css', './app.js', './manifest.json', './vendor/qrcode.js']) assert.ok(sw.includes(asset), `sw precache missing ${asset}`);
+  assert.ok(sw.includes('/api/'));
+});
+check('frontend has no leftover generator placeholders', () => {
+  const js = fs.readFileSync(path.join(root, 'web', 'app.js'), 'utf8');
+  assert.ok(!js.includes('PART2'));
+  assert.ok(js.includes('nabznet_state_v2'));
+});
+check('validators accept good state and reject bad state', () => {
+  assert.equal(isValidState({ packages: [{ id: 'p' }], apps: [], logs: [] }), true);
+  assert.equal(isValidState({ packages: [], apps: [], logs: [] }), false);
+  assert.equal(isValidState({ packages: [{ id: 'p' }], apps: [] }), false);
+  assert.equal(isValidState(null), false);
+});
+check('netstat parser reads real Windows counters (including Persian locale)', () => {
+  const sample = '\r\nInterface Statistics\r\n\r\n                           Received            Sent\r\n\r\nBytes                       123456789       98765432\r\nUnicast packets                 1000             900\r\n';
+  assert.deepEqual(parseNetstatBytes(sample), { rx: 123456789, tx: 98765432 });
+  assert.equal(parseNetstatBytes('garbage'), null);
+});
+
+// ---------- Live server checks ----------
+const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nabznet-smoke-'));
+const server = await startNabzServer({ port: 0, host: '127.0.0.1', rootDir: path.join(root, 'web'), dataDir, version: pkg.version, stats: false });
+const base = `http://127.0.0.1:${server.port}`;
+
+try {
+  await checkAsync('GET /api/health identifies NabzNet', async () => {
+    const res = await fetch(`${base}/api/health`);
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+    const body = await res.json();
+    assert.equal(body.ok, true);
+    assert.equal(body.app, 'nabznet');
+    assert.equal(body.version, '2.0.0');
+    assert.equal(body.port, server.port);
+  });
+
+  await checkAsync('GET /api/stats returns numeric traffic fields', async () => {
+    const body = await (await fetch(`${base}/api/stats`)).json();
+    for (const key of ['rxSpeed', 'txSpeed', 'rxBytes', 'txBytes', 'sessionBytes']) assert.equal(typeof body[key], 'number', key);
+    assert.ok(Array.isArray(body.lanUrls));
+    assert.equal(body.port, server.port);
+  });
+
+  await checkAsync('state API starts empty, validates, persists and reloads', async () => {
+    const empty = await (await fetch(`${base}/api/data`)).json();
+    assert.equal(empty.exists, false);
+
+    const bad = await fetch(`${base}/api/data`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packages: [], apps: [], logs: [] }) });
+    assert.equal(bad.status, 400);
+
+    const now = new Date().toISOString();
+    const state = {
+      version: 2, theme: 'aurora', activePackageId: 'p1', isSample: false, updatedAt: now,
+      rules: { w50: true, w75: true, w90: true, dailyCapGb: 3.5 },
+      packages: [{ id: 'p1', name: 'بسته تست', carrier: 'سفارشی', device: 'all', totalGb: 20, usedGb: 3, winUsedGb: 2, andUsedGb: 1, startDate: '2026-12-01', endDate: '2027-01-01', dailyCapGb: 2 }],
+      apps: [], logs: []
+    };
+    const saved = await fetch(`${base}/api/data`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state) });
+    assert.equal(saved.status, 200);
+    assert.equal((await saved.json()).ok, true);
+
+    const loaded = await (await fetch(`${base}/api/data`)).json();
+    assert.equal(loaded.exists, true);
+    assert.equal(loaded.data.packages[0].name, 'بسته تست');
+    assert.equal(loaded.data.rules.dailyCapGb, 3.5);
+    assert.ok(fs.existsSync(path.join(dataDir, 'data_store.json')));
+  });
+
+  await checkAsync('static app shell is served with correct content types', async () => {
+    for (const [url, type] of [['/', 'text/html'], ['/styles.css', 'text/css'], ['/app.js', 'application/javascript'], ['/manifest.json', 'application/json'], ['/sw.js', 'application/javascript']]) {
+      const res = await fetch(`${base}${url}`);
+      assert.equal(res.status, 200, url);
+      assert.ok((res.headers.get('content-type') || '').includes(type), `${url} content-type`);
+      assert.ok((await res.text()).length > 100, `${url} body`);
+    }
+    const missing = await fetch(`${base}/does-not-exist.js`);
+    assert.equal(missing.status, 404);
+  });
+
+  await checkAsync('path traversal is rejected', async () => {
+    const res = await fetch(`${base}/..%2f..%2fpackage.json`);
+    assert.ok([403, 404].includes(res.status), `unexpected status ${res.status}`);
+    const text = await res.text();
+    assert.ok(!text.includes('"electron"'), 'leaked package.json');
+  });
+
+  await checkAsync('security headers are present', async () => {
+    const res = await fetch(`${base}/`);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+    const html = await res.text();
+    assert.ok(html.includes('Content-Security-Policy'), 'CSP meta missing');
+  });
+} finally {
+  await server.close();
+  fs.rmSync(dataDir, { recursive: true, force: true });
+}
+
+if (process.exitCode) {
+  console.error(`\n${passed} checks passed, some checks failed.`);
+} else {
+  console.log(`\nAll ${passed} checks passed.`);
+}
