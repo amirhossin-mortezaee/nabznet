@@ -2,7 +2,7 @@
    Offline-first shell, network-first navigations, never caches API calls. */
 'use strict';
 
-const CACHE_VERSION = 'nabznet-v2.0.3';
+const CACHE_VERSION = 'nabznet-v2.1.0';
 const PRECACHE = [
   './',
   './index.html',

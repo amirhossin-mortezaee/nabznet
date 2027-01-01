@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '2.0.3';
+  const APP_VERSION = '2.1.0';
   const STORAGE_KEY = 'nabznet_state_v2';
   const LEGACY_KEY = 'nabznet_state_v1';
   const PREFS_KEY = 'nabznet_prefs_v2';

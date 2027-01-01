@@ -4,7 +4,7 @@
 
 قالب این فایل بر پایه [Keep a Changelog](https://keepachangelog.com/fa/1.1.0/) است و نسخه‌گذاری از [Semantic Versioning](https://semver.org/lang/fa/) پیروی می‌کند.
 
-## [Unreleased]
+## [2.1.0] - 2027-01-01
 
 ### Added
 

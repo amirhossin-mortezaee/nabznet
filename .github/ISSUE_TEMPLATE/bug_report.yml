@@ -28,7 +28,7 @@ body:
     id: app_version
     attributes:
       label: نسخه برنامه
-      placeholder: "مثلاً 2.0.3"
+      placeholder: "مثلاً 2.1.0"
     validations:
       required: true
 

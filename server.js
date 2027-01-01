@@ -9,7 +9,7 @@
 const path = require('path');
 const { startNabzServer } = require('./server/server-core.cjs');
 
-let pkg = { version: '2.0.3' };
+let pkg = { version: '2.1.0' };
 try {
   pkg = require('./package.json');
 } catch {}
