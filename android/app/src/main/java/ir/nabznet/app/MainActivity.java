@@ -38,7 +38,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         if (liveTrafficNotifier != null) {
             liveTrafficNotifier.stop();
             liveTrafficNotifier = null;

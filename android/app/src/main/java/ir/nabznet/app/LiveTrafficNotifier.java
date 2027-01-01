@@ -185,7 +185,6 @@ public class LiveTrafficNotifier {
                     .setContentIntent(contentIntent)
                     .setOngoing(true)
                     .setOnlyAlertOnce(true)
-                    .setSilent(true)
                     .setShowWhen(false)
                     .setCategory(Notification.CATEGORY_STATUS)
                     .setVisibility(Notification.VISIBILITY_PUBLIC);

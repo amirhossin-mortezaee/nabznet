@@ -121,9 +121,12 @@ check('android app is standalone (native live stats bridge, no PC server)', () =
   const activity = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'MainActivity.java'), 'utf8');
   assert.ok(activity.includes('addJavascriptInterface'));
   assert.ok(activity.includes('NabzAndroid'));
+  assert.ok(activity.includes('public void onDestroy()'));
+  assert.ok(activity.includes('public void onRequestPermissionsResult'));
   const notifier = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'LiveTrafficNotifier.java'), 'utf8');
   assert.ok(notifier.includes('@JavascriptInterface'));
   assert.ok(notifier.includes('getTrafficStats'));
+  assert.ok(!notifier.includes('.setSilent('), 'Notification.Builder has no setSilent()');
   const js = fs.readFileSync(path.join(root, 'web', 'app.js'), 'utf8');
   assert.ok(js.includes('pollNativeStats'));
   assert.ok(js.includes('detectAppPlatform'));
