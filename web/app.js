@@ -43,6 +43,7 @@
     return Number.isFinite(n) ? n : fallback;
   };
   const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
+  const round8 = (n) => Math.round((Number(n) || 0) * 1e8) / 1e8;
   const uid = (prefix) => `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const normText = (s) => String(s || '').replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
   const isNativePlatform = () => Boolean(
@@ -217,11 +218,12 @@
   let deferredPrompt = null;
   let pushTimer = null;
   let pollTimer = null;
+  let usageAccessState = '';
   let syncing = false;
   let booted = false;
 
   function loadPrefs() {
-    const base = { deviceFilter: 'all', chartRange: 7, tab: 'dashboard', serverUrl: '', notified: {} };
+    const base = { deviceFilter: 'all', chartRange: 7, tab: 'dashboard', serverUrl: '', meteredOnly: true, notified: {}, dismissedNativeApps: {} };
     try {
       const raw = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null');
       if (raw && typeof raw === 'object') {
@@ -229,7 +231,8 @@
           ...base,
           ...raw,
           chartRange: [7, 14, 30].includes(Number(raw.chartRange)) ? Number(raw.chartRange) : 7,
-          notified: raw.notified && typeof raw.notified === 'object' ? raw.notified : {}
+          notified: raw.notified && typeof raw.notified === 'object' ? raw.notified : {},
+          dismissedNativeApps: raw.dismissedNativeApps && typeof raw.dismissedNativeApps === 'object' ? raw.dismissedNativeApps : {}
         };
       }
     } catch {}
@@ -338,6 +341,8 @@
       const name = String(a.name || 'برنامه').trim().slice(0, 50) || 'برنامه';
       st.apps.push({
         id,
+        nativeApp: String(a.nativeApp || '').slice(0, 160),
+        nativeBytes: clamp(num(a.nativeBytes, 0), 0, 1e15),
         name,
         device: a.device === 'android' ? 'android' : 'windows',
         category: String(a.category || 'سایر').trim().slice(0, 30) || 'سایر',
@@ -365,7 +370,10 @@
         packageId: pkgIds.has(String(l.packageId || '')) ? String(l.packageId) : '',
         appId: appIds.has(String(l.appId || '')) ? String(l.appId) : '',
         gb: clamp(gb, 0, 100000),
-        note: String(l.note || '').slice(0, 140)
+        note: String(l.note || '').slice(0, 140),
+        source: typeof l.source === 'string' ? l.source.slice(0, 20) : 'manual',
+        nativeKey: String(l.nativeKey || '').slice(0, 200),
+        nativeBytes: clamp(num(l.nativeBytes, 0), 0, 1e15)
       });
     }
     st.logs.sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
@@ -410,6 +418,7 @@
     state.updatedAt = new Date().toISOString();
     saveLocal();
     renderAll();
+    try { pushNativePackageContext(); } catch {}
     if (opts.push !== false) schedulePush();
   }
 
@@ -596,15 +605,231 @@
         rxBytes: Number(data.rxBytes) || 0,
         txBytes: Number(data.txBytes) || 0,
         sessionBytes: Number(data.sessionBytes) || 0,
+        todayBytes: Number(data.todayBytes) || 0,
+        packageName: typeof data.packageName === 'string' ? data.packageName : '',
+        packageRemainingBytes: Number(data.packageRemainingBytes) || 0,
+        monitorRunning: data.running === true,
+        meteredOnly: data.meteredOnly !== false,
+        usageAccess: data.usageAccess === true,
         timestamp: Date.now()
       };
     } catch {
       return null;
     }
   }
+
+  // Applies cumulative background usage buckets reported by the Android service
+  // into packages, per-app usage and the usage-trend logs. Idempotent via nativeKey.
+  function syncNativeUsage() {
+    try {
+      const bridge = window.NabzAndroid;
+      if (!bridge || typeof bridge.getPendingUsage !== 'function') return false;
+      let payload = null;
+      try {
+        const raw = bridge.getPendingUsage();
+        payload = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      } catch {
+        return false;
+      }
+      if (!payload || typeof payload !== 'object') return false;
+      if (!Array.isArray(payload.buckets) && !Array.isArray(payload.apps)) return false;
+      const buckets = Array.isArray(payload.buckets) ? payload.buckets : [];
+      const GiB = 1024 * 1024 * 1024;
+      const supportsAndroid = (p) => Boolean(p) && (p.device === 'android' || p.device === 'all');
+      const logByKey = new Map();
+      for (const l of state.logs) {
+        if (l && l.source === 'auto' && l.nativeKey && !logByKey.has(l.nativeKey)) logByKey.set(l.nativeKey, l);
+      }
+      let changed = false;
+      const appliedKeys = [];
+      for (const bucket of buckets) {
+        if (!bucket || typeof bucket !== 'object') continue;
+        const key = String(bucket.key || '');
+        if (!key) continue;
+        const bytes = Number(bucket.bytes) || 0;
+        if (!(bytes > 0)) continue;
+        const mapKey = key.slice(0, 200);
+        let log = logByKey.get(mapKey) || null;
+        const prevBytes = log ? (Number(log.nativeBytes) || 0) : 0;
+        if (bytes <= prevBytes + 0.5) {
+          if (log) appliedKeys.push(key);
+          continue;
+        }
+        let pkg = null;
+        const bucketPkgId = bucket.packageId == null ? '' : String(bucket.packageId);
+        if (bucketPkgId) {
+          const found = getPackageById(bucketPkgId);
+          if (supportsAndroid(found)) pkg = found;
+        } else {
+          const picked = pickPackageForDevice('android');
+          if (supportsAndroid(picked)) pkg = picked;
+        }
+        // No package to charge and nothing recorded yet: keep the bucket pending
+        // (unacked) so it is applied once the user creates a package.
+        if (!pkg && !log) continue;
+        const appPackage = String(bucket.appPackage || '').trim();
+        let app = null;
+        if (appPackage) {
+          app = state.apps.find((a) => a && (a.nativeApp === appPackage || a.id === 'and:' + appPackage)) || null;
+          if (!app) {
+            const displayName = String(bucket.appName || appPackage).trim().slice(0, 50) || appPackage.slice(0, 50);
+            app = {
+              id: 'and:' + appPackage,
+              nativeApp: appPackage,
+              nativeBytes: 0,
+              name: displayName,
+              device: 'android',
+              category: 'اندروید',
+              usedGb: 0,
+              limitGb: 5,
+              color: APP_PALETTE[state.apps.length % APP_PALETTE.length],
+              icon: String(bucket.appName || appPackage).trim().charAt(0).toUpperCase() || 'A'
+            };
+            state.apps.push(app);
+          }
+        }
+        const totalGb = bytes / GiB;
+        const delta = Math.max(0, log ? (bytes - prevBytes) / GiB : totalGb);
+        if (pkg) {
+          pkg.usedGb = round8((Number(pkg.usedGb) || 0) + delta);
+          pkg.andUsedGb = round8((Number(pkg.andUsedGb) || 0) + delta);
+          const shares = round8((Number(pkg.winUsedGb) || 0) + pkg.andUsedGb);
+          if (pkg.usedGb < shares) pkg.usedGb = shares;
+        }
+        if (app) app.usedGb = round8((Number(app.usedGb) || 0) + delta);
+        if (log) {
+          log.gb = round8(totalGb);
+          log.nativeBytes = bytes;
+          if (!log.packageId && pkg) log.packageId = pkg.id;
+          if (app && !log.appId) log.appId = app.id;
+        } else {
+          const when = new Date(`${String(bucket.date || '')}T12:00:00`);
+          const iso = Number.isFinite(when.getTime()) ? when.toISOString() : new Date().toISOString();
+          log = {
+            id: uid('l'),
+            date: iso,
+            device: 'android',
+            packageId: pkg ? pkg.id : '',
+            appId: app ? app.id : '',
+            gb: round8(totalGb),
+            note: (`ثبت خودکار پس‌زمینه • ${bucket.appName || 'داده‌های سیستم'}`).slice(0, 140),
+            source: 'auto',
+            nativeKey: mapKey,
+            nativeBytes: bytes
+          };
+          state.logs.unshift(log);
+          logByKey.set(mapKey, log);
+        }
+        changed = true;
+        appliedKeys.push(key);
+      }
+      // Per-app cumulative usage from Android NetworkStatsManager: display data
+      // only. Never deducts from packages or creates trend logs, and has no ack.
+      const nativeApps = Array.isArray(payload.apps) ? payload.apps : [];
+      const dismissed = prefs.dismissedNativeApps && typeof prefs.dismissedNativeApps === 'object' ? prefs.dismissedNativeApps : null;
+      for (const entry of nativeApps) {
+        if (!entry || typeof entry !== 'object') continue;
+        const appPackage = String(entry.appPackage || '').trim();
+        if (!appPackage) continue;
+        const bytes = Number(entry.bytes) || 0;
+        if (!(bytes > 0)) continue;
+        if (dismissed && dismissed[appPackage]) continue;
+        let app = state.apps.find((a) => a && (a.nativeApp === appPackage || a.id === 'and:' + appPackage)) || null;
+        if (!app) {
+          const displayName = String(entry.appName || appPackage).trim().slice(0, 50) || appPackage.slice(0, 50);
+          app = {
+            id: 'and:' + appPackage,
+            nativeApp: appPackage,
+            nativeBytes: 0,
+            name: displayName,
+            device: 'android',
+            category: 'اندروید',
+            usedGb: 0,
+            limitGb: 5,
+            color: APP_PALETTE[state.apps.length % APP_PALETTE.length],
+            icon: String(entry.appName || appPackage).trim().charAt(0).toUpperCase() || 'A'
+          };
+          state.apps.push(app);
+        }
+        const prevNativeBytes = Number(app.nativeBytes) || 0;
+        if (bytes > prevNativeBytes) {
+          const delta = (bytes - prevNativeBytes) / GiB;
+          app.usedGb = round8((Number(app.usedGb) || 0) + delta);
+          app.nativeBytes = bytes;
+          changed = true;
+        } else if (bytes < prevNativeBytes) {
+          // Counter reset (reinstall/reboot data reset): rebase without subtracting usage.
+          app.nativeBytes = bytes;
+          changed = true;
+        }
+      }
+      if (changed) {
+        if (state.logs.length > 5000) state.logs.length = 5000;
+        commit();
+      }
+      if (appliedKeys.length && typeof bridge.ackUsage === 'function') {
+        try { bridge.ackUsage(JSON.stringify(appliedKeys)); } catch {}
+      }
+      pushNativePackageContext();
+      return changed || appliedKeys.length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  // Sends the active package context to the Android service so the background
+  // notification and accounting can show remaining volume and respect meteredOnly.
+  function pushNativePackageContext() {
+    try {
+      if (!isAndroidApp()) return;
+      const bridge = window.NabzAndroid;
+      if (!bridge || typeof bridge.setPackageContext !== 'function') return;
+      const supportsAndroid = (p) => Boolean(p) && (p.device === 'android' || p.device === 'all');
+      let pkg = getActivePackage();
+      if (!supportsAndroid(pkg)) pkg = state.packages.find(supportsAndroid) || null;
+      const ctx = {
+        packageId: pkg ? pkg.id : '',
+        name: pkg ? pkg.name : '',
+        totalBytes: pkg ? Math.round((Number(pkg.totalGb) || 0) * 1073741824) : 0,
+        usedBytes: pkg ? Math.round((Number(pkg.usedGb) || 0) * 1073741824) : 0,
+        meteredOnly: prefs.meteredOnly !== false
+      };
+      bridge.setPackageContext(JSON.stringify(ctx));
+    } catch {}
+  }
+
+  function updateUsageAccessUI() {
+    try {
+      if (!isAndroidApp()) return;
+      const statusEl = $('usageAccessStatus');
+      const btn = $('usageAccessButton');
+      if (!statusEl) return;
+      const bridge = window.NabzAndroid;
+      let granted = null;
+      if (bridge && typeof bridge.hasUsageAccess === 'function') {
+        try { granted = Boolean(bridge.hasUsageAccess()); } catch { granted = null; }
+      }
+      const key = granted === null ? 'unknown' : (granted ? 'granted' : 'denied');
+      if (key === usageAccessState) return;
+      usageAccessState = key;
+      if (granted === null) {
+        statusEl.textContent = 'برای نمایش مصرف هر برنامه، دسترسی «مصرف» (Usage Access) لازم است؛ بدون آن فقط مصرف کل از بسته کم می‌شود.';
+        if (btn) btn.hidden = true;
+      } else if (granted) {
+        statusEl.textContent = 'دسترسی مصرف برنامه‌ها فعال است؛ مصرف هر برنامه به‌صورت خودکار نمایش داده می‌شود.';
+        if (btn) btn.hidden = true;
+      } else {
+        statusEl.textContent = 'برای نمایش مصرف هر برنامه، دسترسی «مصرف» (Usage Access) را فعال کنید.';
+        if (btn) btn.hidden = false;
+      }
+    } catch {}
+  }
+
   function pollNativeStats() {
     pollTimer = null;
     if (connection.mode !== 'native') return;
+    syncNativeUsage();
+    updateUsageAccessUI();
     const stats = readNativeAndroidStats();
     if (stats) {
       live.stats = stats;
@@ -636,7 +861,14 @@
       connection.info = { app: 'nabznet', hostname: 'این دستگاه', platform: 'android' };
       connection.connected = false;
       updateConnectionUI();
+      pushNativePackageContext();
       pollNativeStats();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible') return;
+        syncNativeUsage();
+        updateUsageAccessUI();
+        if (!pollTimer) pollNativeStats();
+      });
       return;
     }
     const local = await detectLocalServer();
@@ -2115,6 +2347,11 @@
       confirmLabel: 'حذف برنامه',
       icon: 'trash',
       onConfirm: () => {
+        if (a.nativeApp) {
+          if (!prefs.dismissedNativeApps || typeof prefs.dismissedNativeApps !== 'object') prefs.dismissedNativeApps = {};
+          prefs.dismissedNativeApps[a.nativeApp] = true;
+          savePrefs();
+        }
         state.apps = state.apps.filter((x) => x.id !== id);
         commit();
         toast(`برنامه «${a.name}» حذف شد.`, 'ok', 'trash');
@@ -2478,6 +2715,13 @@
       case 'delete-log': deleteLog(el.dataset.id); break;
       case 'copy-text': copyText(el.dataset.copy || ''); break;
       case 'install-app': promptInstall(); break;
+      case 'open-usage-access': {
+        try {
+          if (window.NabzAndroid && typeof window.NabzAndroid.openUsageAccessSettings === 'function') window.NabzAndroid.openUsageAccessSettings();
+          else toast('این قابلیت فقط در اپ اندروید در دسترس است.', 'warn', 'phone');
+        } catch {}
+        break;
+      }
       default: break;
     }
   }
@@ -2508,6 +2752,13 @@
     if (t.dataset && t.dataset.rule) {
       state.rules[t.dataset.rule] = Boolean(t.checked);
       commit();
+      return;
+    }
+    if (t.id === 'meteredOnlyToggle') {
+      prefs.meteredOnly = Boolean(t.checked);
+      savePrefs();
+      pushNativePackageContext();
+      toast(prefs.meteredOnly ? 'کسر مصرف فقط از اینترنت سیم‌کارت فعال شد.' : 'کسر مصرف از همه شبکه‌ها (سیم‌کارت و وای‌فای) فعال شد.', 'ok', 'phone');
       return;
     }
     if (t.id === 'dailyCapInput') {
@@ -2600,6 +2851,15 @@
     const root = document.documentElement;
     root.classList.toggle('is-android-app', isAndroidApp());
     root.classList.toggle('is-windows-app', isWindowsApp());
+    const monitorCard = $('androidMonitorCard');
+    if (monitorCard) monitorCard.hidden = !isAndroidApp();
+    if (isAndroidApp()) {
+      const meteredToggle = $('meteredOnlyToggle');
+      if (meteredToggle) meteredToggle.checked = prefs.meteredOnly !== false;
+      updateUsageAccessUI();
+    }
+    const appsHint = $('androidAppsHint');
+    if (appsHint) appsHint.hidden = !isAndroidApp();
     if (!isScopedApp()) return;
     const dev = scopedDevice();
     ui.deviceFilter = dev;

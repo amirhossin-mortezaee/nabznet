@@ -39,10 +39,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onDestroy() {
-        if (liveTrafficNotifier != null) {
-            liveTrafficNotifier.stop();
-            liveTrafficNotifier = null;
-        }
+        // Do NOT stop the usage monitor: it must keep running in the background
+        // even when the Activity is destroyed. Only drop our reference.
+        liveTrafficNotifier = null;
         super.onDestroy();
     }
 }

@@ -105,17 +105,52 @@ check('desktop main updates tray with live stats', () => {
   assert.ok(main.includes('serverInfo.getStats'));
   assert.ok(main.includes('setToolTip'));
 });
-check('android live traffic notification is wired in native code', () => {
+check('android background usage monitor is wired in native code', () => {
   const manifestXml = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
-  assert.ok(manifestXml.includes('android.permission.POST_NOTIFICATIONS'));
+  for (const token of [
+    'android.permission.POST_NOTIFICATIONS',
+    'android.permission.FOREGROUND_SERVICE',
+    'android.permission.FOREGROUND_SERVICE_SPECIAL_USE',
+    'android.permission.RECEIVE_BOOT_COMPLETED',
+    'android.permission.ACCESS_NETWORK_STATE',
+    'android.permission.QUERY_ALL_PACKAGES',
+    'android.permission.PACKAGE_USAGE_STATS',
+    'UsageMonitorService',
+    'foregroundServiceType="specialUse"',
+    'BootReceiver'
+  ]) {
+    assert.ok(manifestXml.includes(token), `manifest missing ${token}`);
+  }
   const activity = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'MainActivity.java'), 'utf8');
   assert.ok(activity.includes('LiveTrafficNotifier'));
   assert.ok(activity.includes('POST_NOTIFICATIONS'));
-  const notifier = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'LiveTrafficNotifier.java'), 'utf8');
-  for (const token of ['TrafficStats.getTotalRxBytes', 'TrafficStats.getTotalTxBytes', 'NotificationChannel', 'setOngoing(true)', 'setOnlyAlertOnce(true)', 'nabznet_live_usage']) {
-    assert.ok(notifier.includes(token), `notifier missing ${token}`);
+  const service = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'UsageMonitorService.java'), 'utf8');
+  for (const token of [
+    'startForeground',
+    'TrafficStats.getTotalRxBytes',
+    'TrafficStats.getTotalTxBytes',
+    'NetworkStatsManager',
+    'querySummary',
+    'OPSTR_GET_USAGE_STATS',
+    'NotificationChannel',
+    'setOngoing(true)',
+    'setOnlyAlertOnce(true)',
+    'nabznet_live_usage',
+    'NET_CAPABILITY_NOT_METERED'
+  ]) {
+    assert.ok(service.includes(token), `usage service missing ${token}`);
   }
+  const boot = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'BootReceiver.java'), 'utf8');
+  assert.ok(boot.includes('BOOT_COMPLETED'));
+  assert.ok(boot.includes('UsageMonitorService'));
   assert.ok(fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'res', 'drawable', 'ic_stat_nabz.xml')));
+});
+check('android usage accounting bridge exposes pending/ack/package context to the web app', () => {
+  const notifier = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'LiveTrafficNotifier.java'), 'utf8');
+  for (const token of ['@JavascriptInterface', 'getTrafficStats', 'getPendingUsage', 'ackUsage', 'setPackageContext', 'hasUsageAccess', 'openUsageAccessSettings']) {
+    assert.ok(notifier.includes(token), `bridge missing ${token}`);
+  }
+  assert.ok(!notifier.includes('.setSilent('), 'Notification.Builder has no setSilent()');
 });
 check('android app is standalone (native live stats bridge, no PC server)', () => {
   const activity = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'MainActivity.java'), 'utf8');
@@ -123,14 +158,21 @@ check('android app is standalone (native live stats bridge, no PC server)', () =
   assert.ok(activity.includes('NabzAndroid'));
   assert.ok(activity.includes('public void onDestroy()'));
   assert.ok(activity.includes('public void onRequestPermissionsResult'));
-  const notifier = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'LiveTrafficNotifier.java'), 'utf8');
-  assert.ok(notifier.includes('@JavascriptInterface'));
-  assert.ok(notifier.includes('getTrafficStats'));
-  assert.ok(!notifier.includes('.setSilent('), 'Notification.Builder has no setSilent()');
   const js = fs.readFileSync(path.join(root, 'web', 'app.js'), 'utf8');
   assert.ok(js.includes('pollNativeStats'));
   assert.ok(js.includes('detectAppPlatform'));
   assert.ok(js.includes("connection.mode = 'native'"));
+});
+check('web app syncs native Android usage into packages, trend logs and per-app usage', () => {
+  const js = fs.readFileSync(path.join(root, 'web', 'app.js'), 'utf8');
+  for (const token of ['syncNativeUsage', 'getPendingUsage', 'ackUsage', 'setPackageContext', 'pushNativePackageContext', 'nativeKey', 'nativeBytes', 'meteredOnly', 'nativeApp', 'hasUsageAccess', 'openUsageAccessSettings', 'updateUsageAccessUI']) {
+    assert.ok(js.includes(token), `web app missing ${token}`);
+  }
+  const html = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
+  assert.ok(html.includes('androidMonitorCard'));
+  assert.ok(html.includes('meteredOnlyToggle'));
+  assert.ok(html.includes('usageAccessButton'));
+  assert.ok(html.includes('usageAccessStatus'));
 });
 
 // ---------- Live server checks ----------

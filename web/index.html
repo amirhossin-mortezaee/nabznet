@@ -440,6 +440,7 @@
               <span>افزودن برنامه</span>
             </button>
           </div>
+          <p class="field-hint" id="androidAppsHint" hidden>مصرف هر برنامه روی این گوشی به‌صورت خودکار در پس‌زمینه اندازه‌گیری می‌شود؛ برنامه‌های پرمصرف به‌طور خودکار اینجا اضافه می‌شوند.</p>
           <div class="grid-3" id="appsGrid"></div>
           <div class="empty-state" id="appsEmpty" hidden>
             <span class="empty-icon"><svg class="icon"><use href="#i-apps"></use></svg></span>
@@ -603,6 +604,32 @@
                   <span>همگام‌سازی دستی</span>
                 </button>
                 <span class="sync-meta" id="syncMeta">آخرین همگام‌سازی: —</span>
+              </div>
+            </article>
+
+            <article class="card android-monitor-card" id="androidMonitorCard" hidden>
+              <div class="card-head">
+                <div class="title-cluster">
+                  <span class="icon-tile"><svg class="icon"><use href="#i-phone"></use></svg></span>
+                  <div>
+                    <h3>پایش خودکار مصرف در پس‌زمینه</h3>
+                    <p>مصرف اینترنت سیم‌کارت به‌صورت خودکار از بسته فعال کم می‌شود و در روند مصرف ثبت می‌گردد</p>
+                  </div>
+                </div>
+              </div>
+              <div class="rules-list">
+                <label class="switch-row">
+                  <span class="switch-copy">
+                    <strong>کسر فقط از اینترنت سیم‌کارت (بدون وای‌فای)</strong>
+                    <small>با فعال بودن این گزینه، ترافیک وای‌فای در محاسبه مصرف بسته لحاظ نمی‌شود</small>
+                  </span>
+                  <input type="checkbox" class="switch-input" id="meteredOnlyToggle">
+                  <span class="switch-slider" aria-hidden="true"></span>
+                </label>
+              </div>
+              <div class="rules-foot">
+                <span class="rules-note"><svg class="icon"><use href="#i-info"></use></svg> <span id="usageAccessStatus">برای نمایش مصرف هر برنامه، دسترسی «مصرف» (Usage Access) لازم است؛ بدون آن فقط مصرف کل از بسته کم می‌شود.</span></span>
+                <button class="btn btn-soft btn-sm" type="button" data-action="open-usage-access" id="usageAccessButton" hidden>فعال‌سازی دسترسی مصرف برنامه‌ها</button>
               </div>
             </article>
 
