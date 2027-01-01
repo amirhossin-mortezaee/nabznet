@@ -50,6 +50,18 @@
     window.androidBridge
   );
   const isDesktopShell = () => document.documentElement.classList.contains('is-desktop');
+  const isElectronEnv = () => /Electron/i.test(navigator.userAgent);
+  const detectAppPlatform = () => {
+    if (isNativePlatform()) return 'android';
+    if (isDesktopShell() || isElectronEnv()) return 'windows';
+    return 'all';
+  };
+  let appPlatform = detectAppPlatform();
+  const isAndroidApp = () => appPlatform === 'android';
+  const isWindowsApp = () => appPlatform === 'windows';
+  const isScopedApp = () => appPlatform !== 'all';
+  const scopedDevice = () => (isAndroidApp() ? 'android' : 'windows');
+  const isServerMode = () => connection.mode === 'local' || connection.mode === 'remote';
 
   function toFa(value) {
     return String(value).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
@@ -478,7 +490,7 @@
   }
 
   async function pushState() {
-    if (connection.mode === 'none') return false;
+    if (!isServerMode()) return false;
     try {
       const res = await fetchJson(apiUrl('/api/data'), {
         method: 'POST',
@@ -496,13 +508,13 @@
     }
   }
   function schedulePush() {
-    if (connection.mode === 'none') return;
+    if (!isServerMode()) return;
     clearTimeout(pushTimer);
     pushTimer = setTimeout(() => { pushTimer = null; pushState(); }, 450);
   }
 
   async function syncFromServer() {
-    if (syncing || connection.mode === 'none') return 'skipped';
+    if (syncing || !isServerMode()) return 'skipped';
     if (isAnyModalOpen()) return 'skipped';
     syncing = true;
     try {
@@ -539,7 +551,7 @@
 
   async function pollStats() {
     pollTimer = null;
-    if (connection.mode === 'none') return;
+    if (!isServerMode()) return;
     try {
       const res = await fetchJson(apiUrl('/api/stats'), {}, 4500);
       const s = res.data;
@@ -566,7 +578,67 @@
     }
   }
 
+  // ---------- Native Android live traffic (self-contained, no PC required) ----------
+  function readNativeAndroidStats() {
+    try {
+      const bridge = window.NabzAndroid;
+      if (!bridge || typeof bridge.getTrafficStats !== 'function') return null;
+      const raw = bridge.getTrafficStats();
+      const data = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!data || typeof data.rxSpeed !== 'number' || typeof data.txSpeed !== 'number') return null;
+      return {
+        connected: true,
+        platform: 'android',
+        hostname: 'این دستگاه',
+        adapter: 'اپ موبایل اندروید',
+        rxSpeed: data.rxSpeed,
+        txSpeed: data.txSpeed,
+        rxBytes: Number(data.rxBytes) || 0,
+        txBytes: Number(data.txBytes) || 0,
+        sessionBytes: Number(data.sessionBytes) || 0,
+        timestamp: Date.now()
+      };
+    } catch {
+      return null;
+    }
+  }
+  function pollNativeStats() {
+    pollTimer = null;
+    if (connection.mode !== 'native') return;
+    const stats = readNativeAndroidStats();
+    if (stats) {
+      live.stats = stats;
+      live.lastOk = Date.now();
+      markConnected();
+      const total = Math.max(0, (stats.rxSpeed || 0) + (stats.txSpeed || 0));
+      live.spark = Array.isArray(live.spark) ? live.spark : [];
+      live.spark.push(total);
+      if (live.spark.length > 60) live.spark.shift();
+    } else {
+      live.stats = null;
+      markDisconnected();
+    }
+    renderSpeedCard();
+    updateConnectionUI();
+    pollTimer = setTimeout(pollNativeStats, connection.connected ? 1500 : 4000);
+  }
+
   async function bootConnection() {
+    if (isAndroidApp()) {
+      // The Android app is completely standalone: it never depends on the Windows
+      // server or any other PC. Live traffic comes straight from this phone.
+      if (prefs.serverUrl) {
+        prefs.serverUrl = '';
+        savePrefs();
+      }
+      connection.mode = 'native';
+      connection.base = '';
+      connection.info = { app: 'nabznet', hostname: 'این دستگاه', platform: 'android' };
+      connection.connected = false;
+      updateConnectionUI();
+      pollNativeStats();
+      return;
+    }
     const local = await detectLocalServer();
     if (local) {
       connection.mode = 'local';
@@ -654,6 +726,10 @@
 
   // ---------- Derived data helpers ----------
   function getActivePackage() {
+    if (isScopedApp()) {
+      const active = state.packages.find((p) => p.id === state.activePackageId && packageMatchesFilter(p, ui.deviceFilter));
+      return active || getFilteredPackages()[0] || null;
+    }
     return state.packages.find((p) => p.id === state.activePackageId) || state.packages[0] || null;
   }
   function getPackageById(id) {
@@ -799,10 +875,14 @@
     $('ulUnit').textContent = ul.unit;
     $('sessionBadge').textContent = connected ? `نشست: ${formatBytes(s.sessionBytes || 0)}` : 'نشست: —';
     let source;
-    if (connected) {
+    if (connected && connection.mode === 'native') {
+      source = `${s.adapter || 'اپ موبایل اندروید'} • این دستگاه`;
+    } else if (connected) {
       source = connection.mode === 'remote'
         ? `سرور ${s.hostname || connection.info?.hostname || connection.base} • ${PLATFORM_LABEL[s.platform] || s.platform || 'LAN'}`
         : `${s.adapter || 'کارت شبکه'} • ${s.hostname || 'این دستگاه'}`;
+    } else if (connection.mode === 'native') {
+      source = 'در حال دریافت آمار زنده از همین دستگاه…';
     } else if (connection.mode !== 'none') {
       source = 'در انتظار پاسخ سرور…';
     } else {
@@ -812,7 +892,9 @@
     const liveDot = $('liveDot');
     liveDot.className = 'live-dot' + (connected ? (s.connected ? ' live' : ' warn') : ' warn');
     let statusText;
-    if (connected) statusText = s.connected ? 'پایش زنده فعال است' : (s.adapter || 'کارت شبکه در دسترس نیست');
+    if (connected && connection.mode === 'native') statusText = 'پایش زنده روی همین دستگاه';
+    else if (connected) statusText = s.connected ? 'پایش زنده فعال است' : (s.adapter || 'کارت شبکه در دسترس نیست');
+    else if (connection.mode === 'native') statusText = 'در انتظار داده‌های ترافیک دستگاه…';
     else if (connection.mode !== 'none') statusText = 'اتصال به سرور برقرار نیست؛ تلاش مجدد…';
     else statusText = 'حالت محلی — بدون پایش زنده';
     $('liveStatusText').textContent = statusText;
@@ -827,9 +909,11 @@
     if (!hasChart) {
       empty.textContent = connected
         ? 'در حال جمع‌آوری نمونه‌های زنده…'
-        : (connection.mode !== 'none'
-          ? 'ارتباط با سرور برقرار نیست؛ نمودار زنده پس از اتصال نمایش داده می‌شود'
-          : 'نمودار زنده پس از اتصال به سرور ویندوز نمایش داده می‌شود');
+        : (connection.mode === 'native'
+          ? 'نمودار زنده پس از دریافت نمونه‌ها از دستگاه نمایش داده می‌شود'
+          : (connection.mode !== 'none'
+            ? 'ارتباط با سرور برقرار نیست؛ نمودار زنده پس از اتصال نمایش داده می‌شود'
+            : 'نمودار زنده پس از اتصال به سرور ویندوز نمایش داده می‌شود'));
     }
   }
 
@@ -868,7 +952,10 @@
     $('heroPkgTag').textContent = active ? 'بسته فعال' : 'بسته منتخب';
     $('heroPkgName').textContent = pkg.name;
     const left = daysLeftOf(pkg);
-    $('heroPkgMeta').textContent = `${pkg.carrier} • ${pkg.device === 'all' ? 'مشترک ویندوز و اندروید' : DEVICE_LABEL[pkg.device]} • ${left > 0 ? `${fmtNum(left, 0)} روز باقی‌مانده` : 'اعتبار تمام‌شده'}`;
+    const scopeMeta = isScopedApp()
+      ? DEVICE_LABEL[scopedDevice()]
+      : (pkg.device === 'all' ? 'مشترک ویندوز و اندروید' : DEVICE_LABEL[pkg.device]);
+    $('heroPkgMeta').textContent = `${pkg.carrier} • ${scopeMeta} • ${left > 0 ? `${fmtNum(left, 0)} روز باقی‌مانده` : 'اعتبار تمام‌شده'}`;
     const status = $('heroStatus');
     if (pctRaw >= 90) { status.textContent = 'وضعیت بحرانی'; status.className = 'badge badge-danger'; }
     else if (pctRaw >= 75) { status.textContent = 'نزدیک به اتمام'; status.className = 'badge badge-warn'; }
@@ -1062,10 +1149,15 @@
     if (!d) { tip.classList.remove('show'); return; }
     let dateLabel;
     try { dateLabel = new Date(d.date).toLocaleDateString('fa-IR', { weekday: 'long', day: 'numeric', month: 'long' }); } catch { dateLabel = ''; }
-    tip.innerHTML = `<strong>${esc(dateLabel)}</strong>
-      <div class="tt-row"><span><i class="legend-dot win"></i> ویندوز</span><b>${formatUsage(d.win)}</b></div>
-      <div class="tt-row"><span><i class="legend-dot and"></i> اندروید</span><b>${formatUsage(d.and)}</b></div>
-      <div class="tt-row tt-total"><span>مجموع</span><b>${formatUsage(d.total)}</b></div>`;
+    if (isScopedApp()) {
+      tip.innerHTML = `<strong>${esc(dateLabel)}</strong>
+        <div class="tt-row"><span><i class="legend-dot ${isAndroidApp() ? 'and' : 'win'}"></i> مصرف ${DEVICE_LABEL[scopedDevice()]}</span><b>${formatUsage(d.total)}</b></div>`;
+    } else {
+      tip.innerHTML = `<strong>${esc(dateLabel)}</strong>
+        <div class="tt-row"><span><i class="legend-dot win"></i> ویندوز</span><b>${formatUsage(d.win)}</b></div>
+        <div class="tt-row"><span><i class="legend-dot and"></i> اندروید</span><b>${formatUsage(d.and)}</b></div>
+        <div class="tt-row tt-total"><span>مجموع</span><b>${formatUsage(d.total)}</b></div>`;
+    }
     tip.classList.add('show');
     const rect = tip.getBoundingClientRect();
     const vw = window.innerWidth;
@@ -1248,7 +1340,7 @@
     }
 
     // App quotas.
-    for (const a of state.apps) {
+    for (const a of getFilteredApps()) {
       const pct = a.limitGb > 0 ? (a.usedGb / a.limitGb) * 100 : 0;
       if (pct >= 100) {
         alerts.push({ key: `app-${a.id}-100`, level: 'danger', icon: 'apps', title: `سقف «${a.name}» تمام شد`, message: `${fmtNum(a.usedGb, 2)} از ${fmtNum(a.limitGb, 1)} GB (${fmtNum(pct, 0)}٪) مصرف شده است.` });
@@ -1260,7 +1352,7 @@
     }
 
     // Other packages close to expiry.
-    for (const p of state.packages) {
+    for (const p of getFilteredPackages()) {
       if (pkg && p.id === pkg.id) continue;
       const l = daysLeftOf(p);
       if (l <= 2) {
@@ -1520,6 +1612,21 @@
     ]);
   }
   function renderSettings() {
+    const card = $('connectCard');
+    if (isAndroidApp()) {
+      // Mobile app is standalone: no PC/server connection card at all.
+      if (card) card.hidden = true;
+      return;
+    }
+    if (card) card.hidden = false;
+    if (isWindowsApp()) {
+      const title = $('connectCardTitle');
+      const sub = $('connectCardSubtitle');
+      if (title) title.textContent = 'پایش زنده همین رایانه';
+      if (sub) sub.textContent = 'اپ ویندوز مستقل از موبایل • بدون نیاز به گوشی';
+      const lanBox = $('lanUrlsBox'); if (lanBox) lanBox.hidden = true;
+      const actions = $('connectActions'); if (actions) actions.hidden = true;
+    }
     const mode = connection.mode;
     const connected = connection.connected;
     const info = connection.info || {};
@@ -1560,7 +1667,7 @@
     }
 
     const form = $('serverConnectForm');
-    const showForm = mode !== 'local';
+    const showForm = mode !== 'local' && !isWindowsApp();
     form.hidden = !showForm;
     const input = $('serverUrlInput');
     if (document.activeElement !== input) {
@@ -1569,12 +1676,14 @@
     $('connectionHint').textContent = isNativePlatform()
       ? 'در نسخه اندروید، آدرس شبکه محلی رایانه ویندوز (مثلاً http://192.168.1.10:8765) را وارد کنید.'
       : 'آدرس نمایش‌داده‌شده در بخش «دستگاه‌ها» روی نسخه ویندوز را وارد کنید.';
-    $('connectActions').hidden = mode === 'none';
+    $('connectActions').hidden = mode === 'none' || isWindowsApp();
     updateSyncMeta();
   }
   function updateSyncMeta() {
     const el = $('syncMeta');
     if (!el) return;
+    if (connection.mode === 'native') { el.textContent = 'اپ موبایل مستقل است و داده‌ها روی همین گوشی ذخیره می‌شوند.'; return; }
+    if (isWindowsApp()) { el.textContent = 'اپ ویندوز مستقل است و داده‌ها روی همین رایانه ذخیره می‌شوند.'; return; }
     if (connection.mode === 'none') { el.textContent = 'برای همگام‌سازی، به سرور ویندوز متصل شوید'; return; }
     el.textContent = lastSyncedAt ? `آخرین همگام‌سازی: ${formatClockFa(lastSyncedAt)}` : (connection.connected ? 'اتصال برقرار است؛ همگام‌سازی خودکار فعال است' : 'در انتظار اتصال به سرور…');
   }
@@ -1583,6 +1692,18 @@
     const mode = connection.mode;
     const connected = connection.connected;
     const host = (live.stats && live.stats.hostname) || (connection.info && connection.info.hostname) || '';
+    if (mode === 'native') {
+      if (connected) {
+        return { dot: 'live', sideTitle: 'اپ موبایل — مستقل', sideSub: 'پایش زنده روی همین گوشی • داده‌ها فقط روی همین دستگاه', mobile: 'زنده' };
+      }
+      return { dot: 'warn', sideTitle: 'اپ موبایل — مستقل', sideSub: 'داده‌ها فقط روی همین گوشی ذخیره می‌شوند؛ نیازی به رایانه نیست.', mobile: 'محلی' };
+    }
+    if (isWindowsApp() && connected && mode === 'local') {
+      return { dot: 'live', sideTitle: 'پایش زنده همین رایانه', sideSub: `اپ ویندوز • ${host || 'این دستگاه'}`, mobile: 'زنده' };
+    }
+    if (isWindowsApp() && mode === 'none') {
+      return { dot: 'warn', sideTitle: 'اپ ویندوز — حالت محلی', sideSub: 'داده‌ها فقط روی همین رایانه ذخیره می‌شوند.', mobile: 'محلی' };
+    }
     if (connected && mode === 'local') {
       return { dot: 'live', sideTitle: 'پایش زنده فعال است', sideSub: `سرور محلی • ${host || 'این دستگاه'}`, mobile: 'زنده' };
     }
@@ -1687,7 +1808,7 @@
     const log = {
       id: uid('l'),
       date: new Date().toISOString(),
-      device: entry.device === 'android' ? 'android' : 'windows',
+      device: isScopedApp() ? scopedDevice() : (entry.device === 'android' ? 'android' : 'windows'),
       packageId: entry.packageId || '',
       appId: entry.appId || '',
       gb,
@@ -1757,7 +1878,7 @@
 
   // ---------- Log modal ----------
   function refreshLogOptions(packageId, appId) {
-    const device = $('logDevice').value === 'android' ? 'android' : 'windows';
+    const device = isScopedApp() ? scopedDevice() : ($('logDevice').value === 'android' ? 'android' : 'windows');
     const pkgSel = $('logPackage');
     const appSel = $('logApp');
     const matches = (p) => p.device === 'all' || p.device === device;
@@ -1784,6 +1905,7 @@
     }
     let device = preset.device;
     if (!device) device = ui.deviceFilter !== 'all' ? ui.deviceFilter : 'windows';
+    if (isScopedApp()) device = scopedDevice();
     $('logDevice').value = device === 'android' ? 'android' : 'windows';
     refreshLogOptions(preset.packageId || '', preset.appId || '');
     $('logAmount').value = preset.amount != null ? String(preset.amount) : '';
@@ -1805,7 +1927,7 @@
       toast('مقدار مصرف بسیار کوچک است.', 'warn', 'alert');
       return;
     }
-    const device = $('logDevice').value === 'android' ? 'android' : 'windows';
+    const device = isScopedApp() ? scopedDevice() : ($('logDevice').value === 'android' ? 'android' : 'windows');
     const pkg = getPackageById($('logPackage').value);
     if (!pkg) {
       toast('ابتدا یک بسته اینترنت اضافه کنید.', 'warn', 'alert');
@@ -1826,7 +1948,7 @@
     $('pkgForm').querySelector('button[type="submit"]').textContent = p ? 'ذخیره تغییرات' : 'ذخیره و فعال‌سازی';
     $('pkgName').value = p ? p.name : '';
     setSelectMatch($('pkgCarrier'), p ? p.carrier : 'سفارشی');
-    $('pkgDevice').value = p ? p.device : (ui.deviceFilter !== 'all' ? ui.deviceFilter : 'all');
+    $('pkgDevice').value = isScopedApp() ? scopedDevice() : (p ? p.device : (ui.deviceFilter !== 'all' ? ui.deviceFilter : 'all'));
     $('pkgTotal').value = p ? p.totalGb : 30;
     $('pkgUsed').value = p ? p.usedGb : 0;
     $('pkgDays').value = p ? pkgDurationDays(p) : 30;
@@ -1856,7 +1978,9 @@
     const name = $('pkgName').value.trim();
     if (!name) { toast('نام بسته را وارد کنید.', 'warn', 'alert'); $('pkgName').focus(); return; }
     const carrier = $('pkgCarrier').value || 'سفارشی';
-    const device = ['windows', 'android', 'all'].includes($('pkgDevice').value) ? $('pkgDevice').value : 'all';
+    const device = isScopedApp()
+      ? scopedDevice()
+      : (['windows', 'android', 'all'].includes($('pkgDevice').value) ? $('pkgDevice').value : 'all');
     const total = Number($('pkgTotal').value);
     if (!Number.isFinite(total) || total <= 0) { toast('حجم کل بسته باید بزرگ‌تر از صفر باشد.', 'warn', 'alert'); $('pkgTotal').focus(); return; }
     const used = clamp(Number($('pkgUsed').value) || 0, 0, 100000);
@@ -1938,7 +2062,7 @@
     $('appModalTitle').textContent = a ? 'ویرایش برنامه' : 'افزودن برنامه به پایش';
     $('appForm').querySelector('button[type="submit"]').textContent = a ? 'ذخیره تغییرات' : 'افزودن برنامه';
     $('appName').value = a ? a.name : '';
-    $('appDevice').value = a ? a.device : (ui.deviceFilter === 'android' ? 'android' : 'windows');
+    $('appDevice').value = isScopedApp() ? scopedDevice() : (a ? a.device : (ui.deviceFilter === 'android' ? 'android' : 'windows'));
     setSelectMatch($('appCategory'), a ? a.category : 'مرورگر');
     $('appUsed').value = a ? a.usedGb : 0;
     $('appLimit').value = a ? a.limitGb : 5;
@@ -1948,7 +2072,7 @@
     e.preventDefault();
     const name = $('appName').value.trim();
     if (!name) { toast('نام برنامه را وارد کنید.', 'warn', 'alert'); $('appName').focus(); return; }
-    const device = $('appDevice').value === 'android' ? 'android' : 'windows';
+    const device = isScopedApp() ? scopedDevice() : ($('appDevice').value === 'android' ? 'android' : 'windows');
     const category = $('appCategory').value || 'سایر';
     const used = clamp(Number($('appUsed').value) || 0, 0, 100000);
     const limit = Number($('appLimit').value);
@@ -2143,8 +2267,8 @@
     toast('آدرس سرور حذف شد؛ برنامه در حالت محلی ادامه می‌دهد.', 'ok', 'trash');
   }
   async function syncNow() {
-    if (connection.mode === 'none') {
-      toast('سروری متصل نیست. آدرس سرور ویندوز را وارد کنید.', 'warn', 'wifi');
+    if (!isServerMode()) {
+      toast('همگام‌سازی در این نسخه فعال نیست؛ داده‌ها روی همین دستگاه ذخیره می‌شوند.', 'ok', 'wifi');
       return;
     }
     const result = await syncFromServer();
@@ -2266,6 +2390,7 @@
     try { window.scrollTo({ top: 0, behavior: initial ? 'auto' : 'smooth' }); } catch { window.scrollTo(0, 0); }
   }
   function setDeviceFilter(filter) {
+    if (isScopedApp()) return;
     if (!['all', 'windows', 'android'].includes(filter) || ui.deviceFilter === filter) return;
     ui.deviceFilter = filter;
     prefs.deviceFilter = filter;
@@ -2343,7 +2468,7 @@
       case 'quick-package-log': {
         const p = getPackageById(el.dataset.id);
         if (!p) break;
-        const device = p.device === 'all' ? (ui.deviceFilter !== 'all' ? ui.deviceFilter : 'windows') : p.device;
+        const device = isScopedApp() ? scopedDevice() : (p.device === 'all' ? (ui.deviceFilter !== 'all' ? ui.deviceFilter : 'windows') : p.device);
         openLogModal({ packageId: p.id, device });
         break;
       }
@@ -2470,12 +2595,44 @@
     return TAB_META[tab] ? tab : 'dashboard';
   }
 
+  function applyAppProfile() {
+    appPlatform = detectAppPlatform();
+    const root = document.documentElement;
+    root.classList.toggle('is-android-app', isAndroidApp());
+    root.classList.toggle('is-windows-app', isWindowsApp());
+    if (!isScopedApp()) return;
+    const dev = scopedDevice();
+    ui.deviceFilter = dev;
+    prefs.deviceFilter = dev;
+    savePrefs();
+    const ctrl = $('deviceFilterControl');
+    if (ctrl) ctrl.hidden = true;
+    ['logDeviceGroup', 'pkgDeviceGroup', 'appDeviceGroup'].forEach((id) => {
+      const el = $(id);
+      if (el) el.hidden = true;
+    });
+    const chartSub = $('chartSubtitle');
+    const logsSummary = $('logsSummary');
+    if (isAndroidApp()) {
+      TAB_META.dashboard[2] = 'مدیریت و پایش مصرف اینترنت روی همین گوشی، کاملاً مستقل از رایانه';
+      TAB_META.settings[2] = 'تنظیمات اپ موبایل، ظاهر، پشتیبان‌گیری و درباره برنامه';
+      if (chartSub) chartSub.textContent = 'روند مصرف روزانه این گوشی در بازه انتخابی';
+      if (logsSummary) logsSummary.textContent = 'تمام فعالیت‌های ثبت‌شده روی این گوشی';
+    } else if (isWindowsApp()) {
+      TAB_META.dashboard[2] = 'مدیریت و پایش مصرف اینترنت روی همین رایانه، کاملاً مستقل از موبایل';
+      TAB_META.settings[2] = 'تنظیمات اپ ویندوز، ظاهر، پشتیبان‌گیری و درباره برنامه';
+      if (chartSub) chartSub.textContent = 'روند مصرف روزانه این رایانه در بازه انتخابی';
+      if (logsSummary) logsSummary.textContent = 'تمام فعالیت‌های ثبت‌شده روی این رایانه';
+    }
+  }
+
   function init() {
     const params = new URLSearchParams(location.search);
-    if (params.get('desktop') === '1' || /Electron/i.test(navigator.userAgent)) {
+    if (params.get('desktop') === '1' || isElectronEnv()) {
       document.documentElement.classList.add('is-desktop');
     }
     if (isNativePlatform()) document.documentElement.classList.add('is-native');
+    applyAppProfile();
     if (params.get('tab') && TAB_META[params.get('tab').toLowerCase()]) ui.tab = params.get('tab').toLowerCase();
     else ui.tab = resolveInitialTab();
     applyTheme(state.theme);

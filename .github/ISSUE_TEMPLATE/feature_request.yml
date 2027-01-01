@@ -1,0 +1,60 @@
+name: پیشنهاد قابلیت
+description: پیشنهاد یک قابلیت جدید یا بهبود تجربه کاربری
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ایده خود را با ما در میان بگذارید. برای تغییرات بزرگ، لطفاً ابتدا مسئله و راه‌حل پیشنهادی را همین‌جا توضیح دهید.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: مربوط به کدام نسخه است؟
+      options:
+        - اپ اندروید (APK)
+        - اپ ویندوز (Electron)
+        - نسخه وب / PWA
+        - سرور محلی / API
+        - مستندات و مخزن
+      multiple: true
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: مسئله یا نیاز
+      description: الان چه مشکلی وجود دارد یا چه کاری سخت است؟
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: راه‌حل پیشنهادی
+      description: دوست دارید برنامه چطور این نیاز را برطرف کند؟
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: گزینه‌های جایگزین (اختیاری)
+
+  - type: textarea
+    id: context
+    attributes:
+      label: اطلاعات تکمیلی (اختیاری)
+      description: تصویر، نمونه از برنامه‌های مشابه یا هر نکته دیگری که کمک‌کننده است.
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: بررسی‌های نهایی
+      options:
+        - label: جستجو کردم و پیشنهاد مشابهی پیدا نکردم.
+          required: true
+        - label: این پیشنهاد با حفظ استقلال اپ اندروید و ویندوز و حریم خصوصی داده‌ها سازگار است.
+          required: true

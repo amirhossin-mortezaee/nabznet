@@ -2,7 +2,7 @@
    Offline-first shell, network-first navigations, never caches API calls. */
 'use strict';
 
-const CACHE_VERSION = 'nabznet-v2.0.2';
+const CACHE_VERSION = 'nabznet-v2.0.3';
 const PRECACHE = [
   './',
   './index.html',
@@ -100,7 +100,7 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(() => null);
     if (cached) {
-      event.waitUntil(network.catch(() => null));
+      // Return the cached asset immediately; the network refresh above keeps running in the background.
       return cached;
     }
     const fresh = await network;

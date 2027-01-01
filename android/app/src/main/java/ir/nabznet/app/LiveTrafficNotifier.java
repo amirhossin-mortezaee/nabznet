@@ -14,6 +14,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Process;
 import android.os.SystemClock;
+import android.webkit.JavascriptInterface;
+
+import org.json.JSONObject;
 
 import java.util.Locale;
 
@@ -31,11 +34,13 @@ public class LiveTrafficNotifier {
     private final NotificationManager notificationManager;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
-    private boolean running = false;
-    private long lastRxBytes = -1;
-    private long lastTxBytes = -1;
-    private long lastSampleTime = 0;
-    private long sessionBytes = 0;
+    private volatile boolean running = false;
+    private volatile long lastRxBytes = -1;
+    private volatile long lastTxBytes = -1;
+    private volatile long lastSampleTime = 0;
+    private volatile long sessionBytes = 0;
+    private volatile long lastRxSpeed = 0;
+    private volatile long lastTxSpeed = 0;
 
     private final Runnable tick = new Runnable() {
         @Override
@@ -120,6 +125,8 @@ public class LiveTrafficNotifier {
 
         long rxSpeed = elapsedMs > 0 ? Math.round((deltaRx * 1000.0) / elapsedMs) : 0;
         long txSpeed = elapsedMs > 0 ? Math.round((deltaTx * 1000.0) / elapsedMs) : 0;
+        lastRxSpeed = rxSpeed;
+        lastTxSpeed = txSpeed;
 
         lastRxBytes = rxBytes;
         lastTxBytes = txBytes;
@@ -127,6 +134,26 @@ public class LiveTrafficNotifier {
 
         if (hasPermission()) {
             postNotification(rxSpeed, txSpeed);
+        }
+    }
+
+    /**
+     * Exposed to the bundled web UI as window.NabzAndroid.getTrafficStats().
+     * Lets the Android app show live traffic on its own, with no PC server.
+     */
+    @JavascriptInterface
+    public String getTrafficStats() {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("rxSpeed", lastRxSpeed);
+            obj.put("txSpeed", lastTxSpeed);
+            obj.put("rxBytes", Math.max(0, lastRxBytes));
+            obj.put("txBytes", Math.max(0, lastTxBytes));
+            obj.put("sessionBytes", sessionBytes);
+            obj.put("running", running);
+            return obj.toString();
+        } catch (Exception e) {
+            return "{}";
         }
     }
 

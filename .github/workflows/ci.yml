@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Smoke tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Syntax check frontend and server scripts
+        run: |
+          node --check web/app.js
+          node --check web/sw.js
+          node --check server/server-core.cjs
+          node --check server.js
+          node --check desktop/main.cjs
+
+      - name: Run smoke tests
+        run: npm test
+
+      - name: Verify Capacitor Android sync succeeds
+        run: |
+          npx cap sync android
+          test -f android/app/src/main/assets/public/app.js

@@ -1158,6 +1158,14 @@ input[type="number"]::-webkit-inner-spin-button { opacity: 0.35; }
   }
 }
 
+/* Standalone Android / Windows apps: each app tracks only its own device. */
+.is-android-app .metric-win,
+.is-android-app .share-block,
+.is-android-app .chart-legend .legend-win { display: none !important; }
+.is-windows-app .metric-and,
+.is-windows-app .share-block,
+.is-windows-app .chart-legend .legend-and { display: none !important; }
+
 
 
 

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: گزارش امنیتی خصوصی
+    url: https://github.com/amirhossin-mortezaee/nabznet/security/advisories/new
+    about: برای گزارش آسیب‌پذیری یا مشکل امنیتی، به‌صورت خصوصی اینجا اقدام کنید.
+  - name: آخرین نسخه‌های منتشرشده
+    url: https://github.com/amirhossin-mortezaee/nabznet/releases/latest
+    about: دانلود آخرین نسخه ویندوز، اندروید و راهنمای نسخه وب
+  - name: مستندات و راهنمای کامل
+    url: https://github.com/amirhossin-mortezaee/nabznet#readme
+    about: نصب، ساخت از سورس، پرسش‌های متداول و رفع اشکال

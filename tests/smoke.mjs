@@ -117,6 +117,18 @@ check('android live traffic notification is wired in native code', () => {
   }
   assert.ok(fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'res', 'drawable', 'ic_stat_nabz.xml')));
 });
+check('android app is standalone (native live stats bridge, no PC server)', () => {
+  const activity = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'MainActivity.java'), 'utf8');
+  assert.ok(activity.includes('addJavascriptInterface'));
+  assert.ok(activity.includes('NabzAndroid'));
+  const notifier = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'LiveTrafficNotifier.java'), 'utf8');
+  assert.ok(notifier.includes('@JavascriptInterface'));
+  assert.ok(notifier.includes('getTrafficStats'));
+  const js = fs.readFileSync(path.join(root, 'web', 'app.js'), 'utf8');
+  assert.ok(js.includes('pollNativeStats'));
+  assert.ok(js.includes('detectAppPlatform'));
+  assert.ok(js.includes("connection.mode = 'native'"));
+});
 
 // ---------- Live server checks ----------
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nabznet-smoke-'));

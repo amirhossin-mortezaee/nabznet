@@ -365,13 +365,13 @@
                   <span class="icon-tile"><svg class="icon"><use href="#i-activity"></use></svg></span>
                   <div>
                     <h3>روند مصرف روزانه</h3>
-                    <p>تفکیک سهم ویندوز و اندروید در بازه انتخابی</p>
+                    <p id="chartSubtitle">تفکیک سهم ویندوز و اندروید در بازه انتخابی</p>
                   </div>
                 </div>
                 <div class="chart-controls">
                   <div class="chart-legend" aria-label="راهنمای نمودار">
-                    <span><i class="legend-dot win"></i>ویندوز</span>
-                    <span><i class="legend-dot and"></i>اندروید</span>
+                    <span class="legend-win"><i class="legend-dot win"></i>ویندوز</span>
+                    <span class="legend-and"><i class="legend-dot and"></i>اندروید</span>
                   </div>
                   <div class="seg-control seg-sm" id="rangeControl" role="group" aria-label="بازه زمانی">
                     <button class="seg-btn active" type="button" data-range="7">۷ روز</button>
@@ -565,13 +565,13 @@
         <!-- ===================== SETTINGS ===================== -->
         <section class="view" id="view-settings" data-view="settings">
           <div class="settings-grid">
-            <article class="card connect-card">
+            <article class="card connect-card" id="connectCard">
               <div class="card-head">
                 <div class="title-cluster">
                   <span class="icon-tile"><svg class="icon"><use href="#i-monitor"></use></svg></span>
                   <div>
-                    <h3>اتصال ویندوز و موبایل</h3>
-                    <p>همگام‌سازی خودکار روی شبکه وای‌فای مشترک</p>
+                    <h3 id="connectCardTitle">اتصال ویندوز و موبایل</h3>
+                    <p id="connectCardSubtitle">همگام‌سازی خودکار روی شبکه وای‌فای مشترک</p>
                   </div>
                 </div>
                 <span class="badge" id="serverStatusBadge">بررسی وضعیت…</span>
@@ -772,7 +772,7 @@
               </select>
             </div>
           </div>
-          <div class="form-group">
+          <div class="form-group" id="logDeviceGroup">
             <label for="logDevice">دستگاه</label>
             <select class="input input-select" id="logDevice">
               <option value="windows">ویندوز</option>
@@ -833,7 +833,7 @@
               <option selected>سفارشی</option>
             </select>
           </div>
-          <div class="form-group">
+          <div class="form-group" id="pkgDeviceGroup">
             <label for="pkgDevice">دستگاه اصلی</label>
             <select class="input input-select" id="pkgDevice">
               <option value="all">مشترک (ویندوز و اندروید)</option>
@@ -887,7 +887,7 @@
             <label for="appName">نام برنامه</label>
             <input class="input" id="appName" type="text" maxlength="50" placeholder="مثلاً YouTube یا Steam" required>
           </div>
-          <div class="form-group">
+          <div class="form-group" id="appDeviceGroup">
             <label for="appDevice">پلتفرم</label>
             <select class="input input-select" id="appDevice">
               <option value="windows">ویندوز</option>

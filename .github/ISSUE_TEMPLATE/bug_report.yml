@@ -1,0 +1,86 @@
+name: گزارش خطا
+description: گزارش رفتار نادرست یا خرابی در نسخه اندروید، ویندوز یا وب
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        از اینکه برای بهبود نبض نت وقت می‌گذارید سپاسگزاریم.
+        لطفاً پیش از ثبت، از آخرین نسخه استفاده کنید و بررسی کنید مشکل تکراری نباشد.
+        برای مشکلات امنیتی از این فرم استفاده نکنید و از لینک «گزارش امنیتی خصوصی» کمک بگیرید.
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: نسخه برنامه
+      description: در کدام نسخه مشکل را مشاهده کردید؟
+      options:
+        - اپ اندروید (APK)
+        - اپ ویندوز (Electron)
+        - نسخه وب / PWA
+        - سرور محلی / API
+      multiple: false
+    validations:
+      required: true
+
+  - type: input
+    id: app_version
+    attributes:
+      label: نسخه برنامه
+      placeholder: "مثلاً 2.0.2"
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: سیستم‌عامل و نسخه
+      placeholder: "مثلاً Android 14 یا Windows 11 x64"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: مراحل بازتولید
+      description: گام‌به‌گام بنویسید تا بتوانیم مشکل را دقیقاً بازتولید کنیم.
+      placeholder: |
+        1. برنامه را باز کنید
+        2. به بخش بسته‌ها بروید
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: رفتار مورد انتظار
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: رفتار واقعی
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: تصویر، ویدیو یا لاگ (اختیاری)
+      description: می‌توانید تصاویر را با کشیدن و رها کردن اینجا قرار دهید.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: بررسی‌های نهایی
+      options:
+        - label: از جدیدترین نسخه برنامه استفاده می‌کنم.
+          required: true
+        - label: جستجو کردم و گزارش مشابهی پیدا نکردم.
+          required: true
+        - label: این گزارش شامل اطلاعات حساس یا کلیدهای امضا نیست.
+          required: true

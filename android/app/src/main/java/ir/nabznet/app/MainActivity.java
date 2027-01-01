@@ -21,6 +21,10 @@ public class MainActivity extends BridgeActivity {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
         }
         liveTrafficNotifier.start();
+        // Standalone mobile live traffic: expose the sampler to the bundled web app.
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(liveTrafficNotifier, "NabzAndroid");
+        }
     }
 
     @Override
