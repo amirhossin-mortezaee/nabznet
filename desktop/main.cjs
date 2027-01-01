@@ -6,7 +6,7 @@ const fs = require('fs');
 const { startNabzServer } = require('../server/server-core.cjs');
 const { buildTraySummary } = require('./live-tray.cjs');
 
-let pkg = { version: '2.0.2' };
+let pkg = { version: '2.0.3' };
 try {
   pkg = require('../package.json');
 } catch {}

@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [2.0.3] - 2027-01-01
+
 ### Added
 
 - **پایش زنده بومی در اپ اندروید:** پل `NabzAndroid.getTrafficStats()` روی `LiveTrafficNotifier` برای نمایش سرعت دانلود/آپلود و مصرف نشست بدون نیاز به سرور.
@@ -51,7 +53,8 @@
 
 - نسخه اولیه نبض نت ۲.۰: PWA فارسی و راست‌به‌چپ، اپ دسکتاپ Electron، پروژه اندروید Capacitor و گردش‌کارهای انتشار خودکار.
 
-[Unreleased]: https://github.com/amirhossin-mortezaee/nabznet/compare/v2.0.2...HEAD
+[Unreleased]: https://github.com/amirhossin-mortezaee/nabznet/compare/v2.0.3...HEAD
+[2.0.3]: https://github.com/amirhossin-mortezaee/nabznet/compare/v2.0.2...v2.0.3
 [2.0.2]: https://github.com/amirhossin-mortezaee/nabznet/compare/v2.0.1...v2.0.2
 [2.0.1]: https://github.com/amirhossin-mortezaee/nabznet/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/amirhossin-mortezaee/nabznet/releases/tag/v2.0.0

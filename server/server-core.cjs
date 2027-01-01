@@ -235,7 +235,7 @@ function startNabzServer(options = {}) {
   const host = options.host || '0.0.0.0';
   const startPort = Number.isFinite(Number(options.port)) ? Number(options.port) : 8765;
   const maxPortTries = Number.isFinite(Number(options.maxPortTries)) ? Number(options.maxPortTries) : 20;
-  const version = options.version || '2.0.2';
+  const version = options.version || '2.0.3';
   const sampler = options.stats === false ? null : createStatsSampler(version);
 
   let actualPort = startPort;
