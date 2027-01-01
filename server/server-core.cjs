@@ -241,6 +241,27 @@ function startNabzServer(options = {}) {
   let actualPort = startPort;
   let closing = false;
 
+  function getStats() {
+    return {
+      ...(sampler ? sampler.getLatest() : {
+        connected: false,
+        platform: process.platform,
+        hostname: os.hostname(),
+        adapter: 'پایش زنده غیرفعال است',
+        rxBytes: 0,
+        txBytes: 0,
+        rxSpeed: 0,
+        txSpeed: 0,
+        sessionBytes: 0,
+        timestamp: Date.now(),
+        version
+      }),
+      lanUrls: buildLanUrls(actualPort),
+      port: actualPort,
+      version
+    };
+  }
+
   if (!fs.existsSync(rootDir)) {
     return Promise.reject(new Error(`Web root not found: ${rootDir}`));
   }
@@ -338,24 +359,7 @@ function startNabzServer(options = {}) {
     }
 
     if (pathname === '/api/stats' && req.method === 'GET') {
-      sendJson(res, 200, {
-        ...(sampler ? sampler.getLatest() : {
-          connected: false,
-          platform: process.platform,
-          hostname: os.hostname(),
-          adapter: 'پایش زنده غیرفعال است',
-          rxBytes: 0,
-          txBytes: 0,
-          rxSpeed: 0,
-          txSpeed: 0,
-          sessionBytes: 0,
-          timestamp: Date.now(),
-          version
-        }),
-        lanUrls: buildLanUrls(actualPort),
-        port: actualPort,
-        version
-      });
+      sendJson(res, 200, getStats());
       return;
     }
 
@@ -434,6 +438,7 @@ function startNabzServer(options = {}) {
           url: `http://localhost:${actualPort}`,
           lanUrls: buildLanUrls(actualPort),
           dataFile,
+          getStats,
           close() {
             if (closing) return Promise.resolve();
             closing = true;

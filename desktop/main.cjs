@@ -4,6 +4,7 @@ const { app, BrowserWindow, Menu, Tray, shell, nativeImage, dialog, session } = 
 const path = require('path');
 const fs = require('fs');
 const { startNabzServer } = require('../server/server-core.cjs');
+const { buildTraySummary } = require('./live-tray.cjs');
 
 let pkg = { version: '2.0.2' };
 try {
@@ -16,6 +17,9 @@ let mainWindow = null;
 let tray = null;
 let serverInfo = null;
 let isQuitting = false;
+let trayTimer = null;
+let traySignature = '';
+let trayTooltip = '';
 
 app.setAppUserModelId(APP_ID);
 
@@ -203,36 +207,58 @@ function createWindow() {
   }
 }
 
+function buildTrayMenu(summary) {
+  return Menu.buildFromTemplate([
+    { label: summary.speedLine, enabled: false },
+    { label: summary.sessionLine, enabled: false },
+    { type: 'separator' },
+    {
+      label: 'نمایش پنجره نبض نت',
+      click: () => {
+        if (!mainWindow) return;
+        mainWindow.show();
+        mainWindow.focus();
+      }
+    },
+    {
+      label: 'بازکردن پوشه داده‌ها',
+      click: () => shell.openPath(app.getPath('userData'))
+    },
+    { type: 'separator' },
+    {
+      label: 'خروج',
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+}
+
+function updateTrayLive() {
+  if (!tray) return;
+  let stats = null;
+  try {
+    stats = serverInfo && typeof serverInfo.getStats === 'function' ? serverInfo.getStats() : null;
+  } catch {}
+  const summary = buildTraySummary(stats);
+  if (summary.tooltip !== trayTooltip) {
+    trayTooltip = summary.tooltip;
+    tray.setToolTip(summary.tooltip);
+  }
+  if (summary.signature !== traySignature) {
+    traySignature = summary.signature;
+    tray.setContextMenu(buildTrayMenu(summary));
+  }
+}
+
 function createTray() {
   const icon = resolveIcon();
   if (!icon) return;
   try {
     tray = new Tray(icon.resize({ width: 24, height: 24 }));
     tray.setToolTip('نبض نت — پایش زنده حجم اینترنت');
-    tray.setContextMenu(
-      Menu.buildFromTemplate([
-        {
-          label: 'نمایش پنجره نبض نت',
-          click: () => {
-            if (!mainWindow) return;
-            mainWindow.show();
-            mainWindow.focus();
-          }
-        },
-        {
-          label: 'بازکردن پوشه داده‌ها',
-          click: () => shell.openPath(app.getPath('userData'))
-        },
-        { type: 'separator' },
-        {
-          label: 'خروج',
-          click: () => {
-            isQuitting = true;
-            app.quit();
-          }
-        }
-      ])
-    );
+    updateTrayLive();
     tray.on('click', () => {
       if (!mainWindow) return;
       if (mainWindow.isVisible()) mainWindow.hide();
@@ -241,6 +267,8 @@ function createTray() {
         mainWindow.focus();
       }
     });
+    trayTimer = setInterval(updateTrayLive, 1000);
+    if (trayTimer.unref) trayTimer.unref();
   } catch {}
 }
 
@@ -287,6 +315,10 @@ if (gotLock) {
   });
 
   app.on('will-quit', async () => {
+    if (trayTimer) {
+      clearInterval(trayTimer);
+      trayTimer = null;
+    }
     if (tray) {
       tray.destroy();
       tray = null;

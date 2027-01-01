@@ -13,6 +13,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { startNabzServer, isValidState, parseNetstatBytes } = require(path.join(root, 'server', 'server-core.cjs'));
+const { formatSpeed: formatTraySpeed, formatBytes: formatTrayBytes, buildTraySummary } = require(path.join(root, 'desktop', 'live-tray.cjs'));
 
 let passed = 0;
 function check(name, fn) {
@@ -83,6 +84,39 @@ check('netstat parser reads real Windows counters (including Persian locale)', (
   assert.deepEqual(parseNetstatBytes(sample), { rx: 123456789, tx: 98765432 });
   assert.equal(parseNetstatBytes('garbage'), null);
 });
+check('desktop tray live summary formats speeds and session bytes', () => {
+  assert.equal(formatTraySpeed(0), '0 B/s');
+  assert.equal(formatTraySpeed(1536), '2 KB/s');
+  assert.equal(formatTraySpeed(1572864), '1.5 MB/s');
+  assert.equal(formatTrayBytes(0), '0 B');
+  assert.equal(formatTrayBytes(1048576), '1.0 MB');
+  const online = buildTraySummary({ connected: true, rxSpeed: 1572864, txSpeed: 1536, sessionBytes: 1048576 });
+  assert.ok(online.speedLine.includes('1.5 MB/s') && online.speedLine.includes('2 KB/s'));
+  assert.ok(online.tooltip.includes('1.5 MB/s'));
+  assert.ok(online.sessionLine.includes('1.0 MB'));
+  const offline = buildTraySummary(null);
+  assert.equal(offline.connected, false);
+  assert.ok(offline.tooltip.includes('نبض نت'));
+});
+check('desktop main updates tray with live stats', () => {
+  const main = fs.readFileSync(path.join(root, 'desktop', 'main.cjs'), 'utf8');
+  assert.ok(main.includes('buildTraySummary'));
+  assert.ok(main.includes('updateTrayLive'));
+  assert.ok(main.includes('serverInfo.getStats'));
+  assert.ok(main.includes('setToolTip'));
+});
+check('android live traffic notification is wired in native code', () => {
+  const manifestXml = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
+  assert.ok(manifestXml.includes('android.permission.POST_NOTIFICATIONS'));
+  const activity = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'MainActivity.java'), 'utf8');
+  assert.ok(activity.includes('LiveTrafficNotifier'));
+  assert.ok(activity.includes('POST_NOTIFICATIONS'));
+  const notifier = fs.readFileSync(path.join(root, 'android', 'app', 'src', 'main', 'java', 'ir', 'nabznet', 'app', 'LiveTrafficNotifier.java'), 'utf8');
+  for (const token of ['TrafficStats.getTotalRxBytes', 'TrafficStats.getTotalTxBytes', 'NotificationChannel', 'setOngoing(true)', 'setOnlyAlertOnce(true)', 'nabznet_live_usage']) {
+    assert.ok(notifier.includes(token), `notifier missing ${token}`);
+  }
+  assert.ok(fs.existsSync(path.join(root, 'android', 'app', 'src', 'main', 'res', 'drawable', 'ic_stat_nabz.xml')));
+});
 
 // ---------- Live server checks ----------
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nabznet-smoke-'));
@@ -106,6 +140,12 @@ try {
     for (const key of ['rxSpeed', 'txSpeed', 'rxBytes', 'txBytes', 'sessionBytes']) assert.equal(typeof body[key], 'number', key);
     assert.ok(Array.isArray(body.lanUrls));
     assert.equal(body.port, server.port);
+    // In-process API used by the desktop tray mirrors /api/stats.
+    assert.equal(typeof server.getStats, 'function');
+    const inProcess = server.getStats();
+    assert.deepEqual(inProcess.lanUrls, body.lanUrls);
+    assert.equal(inProcess.port, server.port);
+    assert.equal(typeof inProcess.rxSpeed, 'number');
   });
 
   await checkAsync('state API starts empty, validates, persists and reloads', async () => {
