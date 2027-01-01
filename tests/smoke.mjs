@@ -42,7 +42,7 @@ console.log('NabzNet smoke tests');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'web', 'manifest.json'), 'utf8'));
 
-check('package version is 2.0.1', () => assert.equal(pkg.version, '2.0.1'));
+check('package version is 2.0.2', () => assert.equal(pkg.version, '2.0.2'));
 check('web shell files exist', () => {
   for (const f of ['index.html', 'styles.css', 'app.js', 'manifest.json', 'sw.js', 'vendor/qrcode.js', 'icons/icon-192.png', 'icons/icon-512.png']) {
     assert.ok(fs.statSync(path.join(root, 'web', f)).size > 0, `missing web/${f}`);
@@ -66,9 +66,15 @@ check('frontend has no leftover generator placeholders', () => {
   assert.ok(!js.includes('PART2'));
   assert.ok(js.includes('nabznet_state_v2'));
 });
-check('validators accept good state and reject bad state', () => {
+check('frontend ships no seeded sample data', () => {
+  const js = fs.readFileSync(path.join(root, 'web', 'app.js'), 'utf8');
+  for (const text of ['بسته ترکیبی خانه و موبایل', 'Google Chrome', 'Windows Update & Steam', 'YouTube Desktop', "activePackageId: 'p1'"]) {
+    assert.ok(!js.includes(text), `sample seed remains: ${text}`);
+  }
+});
+check('validators accept good state (including empty) and reject bad state', () => {
   assert.equal(isValidState({ packages: [{ id: 'p' }], apps: [], logs: [] }), true);
-  assert.equal(isValidState({ packages: [], apps: [], logs: [] }), false);
+  assert.equal(isValidState({ packages: [], apps: [], logs: [] }), true);
   assert.equal(isValidState({ packages: [{ id: 'p' }], apps: [] }), false);
   assert.equal(isValidState(null), false);
 });
@@ -106,12 +112,25 @@ try {
     const empty = await (await fetch(`${base}/api/data`)).json();
     assert.equal(empty.exists, false);
 
-    const bad = await fetch(`${base}/api/data`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packages: [], apps: [], logs: [] }) });
+    const bad = await fetch(`${base}/api/data`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ packages: [{ id: 'p' }], apps: [] }) });
     assert.equal(bad.status, 400);
 
     const now = new Date().toISOString();
+    const emptyState = {
+      version: 2, theme: 'aurora', activePackageId: '', updatedAt: now,
+      rules: { w50: true, w75: true, w90: true, dailyCapGb: 3.5 },
+      packages: [], apps: [], logs: []
+    };
+    const savedEmpty = await fetch(`${base}/api/data`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(emptyState) });
+    assert.equal(savedEmpty.status, 200);
+    const loadedEmpty = await (await fetch(`${base}/api/data`)).json();
+    assert.equal(loadedEmpty.exists, true);
+    assert.deepEqual(loadedEmpty.data.packages, []);
+    assert.deepEqual(loadedEmpty.data.apps, []);
+    assert.deepEqual(loadedEmpty.data.logs, []);
+
     const state = {
-      version: 2, theme: 'aurora', activePackageId: 'p1', isSample: false, updatedAt: now,
+      version: 2, theme: 'aurora', activePackageId: 'p1', updatedAt: now,
       rules: { w50: true, w75: true, w90: true, dailyCapGb: 3.5 },
       packages: [{ id: 'p1', name: 'بسته تست', carrier: 'سفارشی', device: 'all', totalGb: 20, usedGb: 3, winUsedGb: 2, andUsedGb: 1, startDate: '2026-12-01', endDate: '2027-01-01', dailyCapGb: 2 }],
       apps: [], logs: []
@@ -125,6 +144,12 @@ try {
     assert.equal(loaded.data.packages[0].name, 'بسته تست');
     assert.equal(loaded.data.rules.dailyCapGb, 3.5);
     assert.ok(fs.existsSync(path.join(dataDir, 'data_store.json')));
+
+    // Legacy demo data flagged isSample must be treated as absent.
+    fs.writeFileSync(path.join(dataDir, 'data_store.json'), JSON.stringify({ ...state, isSample: true }), 'utf8');
+    const sampleResp = await (await fetch(`${base}/api/data`)).json();
+    assert.equal(sampleResp.exists, false);
+    assert.equal(sampleResp.data, null);
   });
 
   await checkAsync('static app shell is served with correct content types', async () => {

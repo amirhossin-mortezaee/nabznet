@@ -223,7 +223,6 @@ function isValidState(data) {
     data &&
       typeof data === 'object' &&
       Array.isArray(data.packages) &&
-      data.packages.length > 0 &&
       Array.isArray(data.apps) &&
       Array.isArray(data.logs)
   );
@@ -236,7 +235,7 @@ function startNabzServer(options = {}) {
   const host = options.host || '0.0.0.0';
   const startPort = Number.isFinite(Number(options.port)) ? Number(options.port) : 8765;
   const maxPortTries = Number.isFinite(Number(options.maxPortTries)) ? Number(options.maxPortTries) : 20;
-  const version = options.version || '2.0.1';
+  const version = options.version || '2.0.2';
   const sampler = options.stats === false ? null : createStatsSampler(version);
 
   let actualPort = startPort;
@@ -367,7 +366,13 @@ function startNabzServer(options = {}) {
       }
       try {
         const raw = fs.readFileSync(dataFile, 'utf8');
-        sendJson(res, 200, { exists: true, data: JSON.parse(raw), savedAt: fs.statSync(dataFile).mtimeMs });
+        const parsed = JSON.parse(raw);
+        // Demo data from older builds was flagged with isSample; never serve it as user data.
+        if (parsed && typeof parsed === 'object' && parsed.isSample === true) {
+          sendJson(res, 200, { exists: false, data: null });
+          return;
+        }
+        sendJson(res, 200, { exists: true, data: parsed, savedAt: fs.statSync(dataFile).mtimeMs });
       } catch {
         sendJson(res, 500, { error: 'read_failed' });
       }

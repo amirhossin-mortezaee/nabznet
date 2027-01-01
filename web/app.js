@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '2.0.1';
+  const APP_VERSION = '2.0.2';
   const STORAGE_KEY = 'nabznet_state_v2';
   const LEGACY_KEY = 'nabznet_state_v1';
   const PREFS_KEY = 'nabznet_prefs_v2';
@@ -230,42 +230,17 @@
     } catch {}
   }
 
-  // ---------- Default seed & state normalization ----------
+  // ---------- Default empty state & state normalization ----------
   function makeDefaultState() {
-    const now = Date.now();
-    const ago = (min) => new Date(now - min * 60000).toISOString();
     return {
       version: 2,
       theme: 'aurora',
-      activePackageId: 'p1',
-      isSample: true,
-      updatedAt: new Date(now).toISOString(),
+      activePackageId: '',
+      updatedAt: new Date().toISOString(),
       rules: { w50: true, w75: true, w90: true, dailyCapGb: 3.5 },
-      packages: [
-        { id: 'p1', name: 'بسته ترکیبی خانه و موبایل', carrier: 'وای‌فای خانگی', device: 'all', totalGb: 45, usedGb: 18.4, winUsedGb: 11.2, andUsedGb: 7.2, startDate: daysFromNow(-14), endDate: daysFromNow(16), dailyCapGb: 3.5 },
-        { id: 'p2', name: 'اینترنت همراه اول ۱۰ گیگ', carrier: 'همراه اول', device: 'android', totalGb: 10, usedGb: 7.8, winUsedGb: 0, andUsedGb: 7.8, startDate: daysFromNow(-24), endDate: daysFromNow(6), dailyCapGb: 1.0 },
-        { id: 'p3', name: 'ترافیک کاری ویندوز (TD-LTE)', carrier: 'ایرانسل', device: 'windows', totalGb: 60, usedGb: 21.5, winUsedGb: 21.5, andUsedGb: 0, startDate: daysFromNow(-8), endDate: daysFromNow(22), dailyCapGb: 4.0 }
-      ],
-      apps: [
-        { id: 'a1', name: 'Google Chrome', device: 'windows', category: 'مرورگر', usedGb: 4.8, limitGb: 8, color: '#38bdf8', icon: 'C' },
-        { id: 'a2', name: 'Windows Update & Steam', device: 'windows', category: 'سیستمی', usedGb: 6.4, limitGb: 7, color: '#6366f1', icon: 'W' },
-        { id: 'a3', name: 'YouTube Desktop', device: 'windows', category: 'ویدیو و استریم', usedGb: 5.1, limitGb: 6, color: '#f43f5e', icon: 'Y' },
-        { id: 'a4', name: 'Instagram', device: 'android', category: 'شبکه اجتماعی', usedGb: 4.2, limitGb: 5, color: '#ec4899', icon: 'I' },
-        { id: 'a5', name: 'Telegram', device: 'android', category: 'پیام‌رسان', usedGb: 2.3, limitGb: 5, color: '#0ea5e9', icon: 'T' },
-        { id: 'a6', name: 'Spotify', device: 'android', category: 'ویدیو و استریم', usedGb: 0.9, limitGb: 2, color: '#10b981', icon: 'S' }
-      ],
-      logs: [
-        { id: 'l1', date: ago(35), device: 'windows', packageId: 'p1', appId: 'a1', gb: 0.85, note: 'مشاهده ویدیو و وب‌گردی' },
-        { id: 'l2', date: ago(140), device: 'android', packageId: 'p1', appId: 'a4', gb: 0.62, note: 'اینستاگرام و استوری‌ها' },
-        { id: 'l3', date: ago(60 * 24), device: 'windows', packageId: 'p1', appId: 'a2', gb: 1.9, note: 'دانلود آپدیت بازی و درایور' },
-        { id: 'l4', date: ago(60 * 25), device: 'android', packageId: 'p1', appId: 'a5', gb: 0.95, note: 'کانال‌های تلگرام' },
-        { id: 'l5', date: ago(60 * 48), device: 'windows', packageId: 'p1', appId: 'a3', gb: 2.3, note: 'یوتیوب با کیفیت 1080p' },
-        { id: 'l6', date: ago(60 * 49.5), device: 'android', packageId: 'p1', appId: 'a6', gb: 0.45, note: 'استریم موسیقی' },
-        { id: 'l7', date: ago(60 * 72), device: 'windows', packageId: 'p1', appId: 'a1', gb: 1.4, note: 'تحقیق و مرورگر' },
-        { id: 'l8', date: ago(60 * 96), device: 'android', packageId: 'p1', appId: 'a4', gb: 1.15, note: 'ریلز و اکسپلور' },
-        { id: 'l9', date: ago(60 * 120), device: 'windows', packageId: 'p1', appId: 'a2', gb: 2.6, note: 'به‌روزرسانی ویندوز' },
-        { id: 'l10', date: ago(60 * 144), device: 'android', packageId: 'p1', appId: 'a5', gb: 0.88, note: 'فایل‌های تلگرام' }
-      ]
+      packages: [],
+      apps: [],
+      logs: []
     };
   }
 
@@ -294,14 +269,12 @@
 
   function normalizeState(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    if (!Array.isArray(raw.packages) || raw.packages.length === 0) return null;
-    if (!Array.isArray(raw.apps) || !Array.isArray(raw.logs)) return null;
+    if (!Array.isArray(raw.packages) || !Array.isArray(raw.apps) || !Array.isArray(raw.logs)) return null;
     const updatedMs = Date.parse(raw.updatedAt || '');
     const st = {
       version: 2,
       theme: THEME_META[raw.theme] ? raw.theme : 'aurora',
       activePackageId: typeof raw.activePackageId === 'string' ? raw.activePackageId : '',
-      isSample: raw.isSample === true,
       updatedAt: Number.isFinite(updatedMs) ? new Date(updatedMs).toISOString() : new Date(0).toISOString(),
       rules: {
         w50: !(raw.rules && raw.rules.w50 === false),
@@ -340,8 +313,8 @@
         dailyCapGb: clamp(num(p.dailyCapGb, 0), 0, 10000)
       });
     }
-    if (!st.packages.length) return null;
-    if (!pkgIds.has(st.activePackageId)) st.activePackageId = st.packages[0].id;
+    if (!st.packages.length) st.activePackageId = '';
+    else if (!pkgIds.has(st.activePackageId)) st.activePackageId = st.packages[0].id;
 
     const appIds = new Set();
     let appIndex = 0;
@@ -392,19 +365,24 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const st = normalizeState(JSON.parse(raw));
-        if (st) return st;
+        const parsed = JSON.parse(raw);
+        // Older builds seeded demo/sample data with isSample=true; never revive it.
+        if (parsed && parsed.isSample !== true) {
+          const st = normalizeState(parsed);
+          if (st) return st;
+        }
       }
     } catch {}
     try {
       const legacy = localStorage.getItem(LEGACY_KEY);
       if (legacy) {
         const parsed = JSON.parse(legacy);
-        const st = normalizeState(parsed);
-        if (st) {
-          st.updatedAt = new Date().toISOString();
-          st.isSample = false;
-          return st;
+        if (parsed && parsed.isSample !== true) {
+          const st = normalizeState(parsed);
+          if (st) {
+            st.updatedAt = new Date().toISOString();
+            return st;
+          }
         }
       }
     } catch {}
@@ -418,7 +396,6 @@
   }
   function commit(opts = {}) {
     state.updatedAt = new Date().toISOString();
-    if (opts.keepSample !== true) state.isSample = false;
     saveLocal();
     renderAll();
     if (opts.push !== false) schedulePush();
@@ -480,14 +457,10 @@
 
   function shouldAdoptRemote(remote, remoteT, localT) {
     if (preferRemoteOnce) return true;
-    if (state.isSample && !remote.isSample) return true;
-    if (!state.isSample && remote.isSample) return false;
     return remoteT > localT;
   }
   function shouldPushLocal(remote, remoteT, localT) {
     if (preferRemoteOnce) return false;
-    if (!state.isSample && remote.isSample) return true;
-    if (state.isSample && !remote.isSample) return false;
     return localT > remoteT;
   }
 
@@ -922,11 +895,14 @@
     const cap = pkg ? effectiveDailyCap(pkg) : Number(state.rules.dailyCapGb) || 3.5;
     const today = todayUsageGb();
     const todayPct = cap > 0 ? (today / cap) * 100 : 0;
+    const noData = state.packages.length === 0 && state.logs.length === 0;
     $('kpiToday').textContent = formatUsage(today);
     $('kpiTodayBar').style.width = `${clamp(todayPct, 0, 100).toFixed(1)}%`;
     const todayFoot = $('kpiTodayFoot');
-    todayFoot.textContent = `${fmtNum(todayPct, 0)}٪ از سقف روزانه ${fmtNum(cap, 1)} GB`;
-    todayFoot.className = `kpi-foot ${todayPct >= 100 ? 'danger' : todayPct >= 75 ? 'warn' : 'ok'}`;
+    todayFoot.textContent = noData
+      ? 'پس از افزودن بسته و ثبت مصرف محاسبه می‌شود'
+      : `${fmtNum(todayPct, 0)}٪ از سقف روزانه ${fmtNum(cap, 1)} GB`;
+    todayFoot.className = `kpi-foot ${noData ? '' : todayPct >= 100 ? 'danger' : todayPct >= 75 ? 'warn' : 'ok'}`;
 
     const week = usageByDay(7);
     const weekSum = week.reduce((s, d) => s + d.total, 0);
@@ -935,8 +911,10 @@
     $('kpiAvg').textContent = formatUsage(avg);
     $('kpiAvgBar').style.width = `${clamp(avgPct, 0, 100).toFixed(1)}%`;
     const avgFoot = $('kpiAvgFoot');
-    avgFoot.textContent = `میانگین ۷ روز • ${fmtNum(avgPct, 0)}٪ سقف روزانه`;
-    avgFoot.className = `kpi-foot ${avgPct >= 100 ? 'danger' : avgPct >= 75 ? 'warn' : ''}`;
+    avgFoot.textContent = noData
+      ? 'هنوز مصرفی ثبت نشده است'
+      : `میانگین ۷ روز • ${fmtNum(avgPct, 0)}٪ سقف روزانه`;
+    avgFoot.className = `kpi-foot ${noData ? '' : avgPct >= 100 ? 'danger' : avgPct >= 75 ? 'warn' : ''}`;
 
     const daysFoot = $('kpiEndDate');
     const forecastFoot = $('kpiForecastNote');
@@ -1156,12 +1134,21 @@
     const empty = $('packagesEmpty');
     grid.innerHTML = list.map(packageCard).join('');
     empty.hidden = list.length > 0;
+    const isEmptyAll = state.packages.length === 0;
+    const emptyTitle = empty.querySelector('h3');
+    const emptyText = empty.querySelector('p');
+    if (emptyTitle) emptyTitle.textContent = isEmptyAll ? 'هنوز بسته‌ای ثبت نشده است' : 'بسته‌ای در این فیلتر نیست';
+    if (emptyText) {
+      emptyText.textContent = isEmptyAll
+        ? 'برای شروع، اولین بسته اینترنت خود را اضافه کنید تا مصرف، اعتبار و هشدارها محاسبه شوند.'
+        : 'فیلتر دستگاه را تغییر دهید یا یک بسته اینترنت جدید اضافه کنید.';
+    }
     const used = state.packages.reduce((s, p) => s + p.usedGb, 0);
     const total = state.packages.reduce((s, p) => s + p.totalGb, 0);
     const active = getActivePackage();
     $('packagesSummary').textContent = list.length
       ? `${fmtNum(list.length, 0)} بسته • مجموع مصرف ${fmtNum(used, 1)} از ${fmtNum(total, 1)} GB${active ? ` • فعال: ${active.name}` : ''}`
-      : 'بسته‌ای در فیلتر فعلی وجود ندارد.';
+      : (isEmptyAll ? 'هنوز بسته‌ای ثبت نشده است؛ اولین بسته اینترنت را اضافه کنید.' : 'بسته‌ای در فیلتر فعلی وجود ندارد.');
     $('navPkgCount').textContent = fmtNum(state.packages.length, 0);
   }
 
@@ -1207,46 +1194,57 @@
     const empty = $('appsEmpty');
     grid.innerHTML = list.map(appCard).join('');
     empty.hidden = list.length > 0;
+    const isEmptyAll = state.apps.length === 0;
+    const emptyTitle = empty.querySelector('h3');
+    const emptyText = empty.querySelector('p');
+    if (emptyTitle) emptyTitle.textContent = isEmptyAll ? 'هنوز برنامه‌ای ثبت نشده است' : 'برنامه‌ای در این فیلتر نیست';
+    if (emptyText) {
+      emptyText.textContent = isEmptyAll
+        ? 'اولین برنامه تحت پایش را اضافه کنید و سقف مصرف ماهانه آن را تعیین کنید.'
+        : 'فیلتر دستگاه را تغییر دهید یا یک برنامه جدید اضافه کنید.';
+    }
     const total = list.reduce((s, a) => s + a.usedGb, 0);
     $('appsSummary').textContent = list.length
       ? `${fmtNum(list.length, 0)} برنامه تحت پایش • مجموع مصرف ثبت‌شده ${fmtNum(total, 1)} GB`
-      : 'برنامه‌ای در فیلتر فعلی وجود ندارد.';
+      : (isEmptyAll ? 'هنوز برنامه‌ای ثبت نشده است.' : 'برنامه‌ای در فیلتر فعلی وجود ندارد.');
   }
 
   // ---------- Alerts ----------
   function computeAlerts() {
     const alerts = [];
     const pkg = getActivePackage();
-    if (!pkg) return alerts;
     const rules = state.rules;
-    const pctRaw = pkg.totalGb > 0 ? (pkg.usedGb / pkg.totalGb) * 100 : 0;
-    const rem = Math.max(0, pkg.totalGb - pkg.usedGb);
-    const left = daysLeftOf(pkg);
-    const cap = effectiveDailyCap(pkg);
-    const todayPkg = todayUsageGb(pkg.id);
 
-    // Active package thresholds: only the highest reached & enabled tier fires.
-    if (pctRaw >= 90 && rules.w90) {
-      alerts.push({ key: 'pkg-90', level: 'danger', icon: 'alert', title: '۹۰٪ حجم بسته فعال مصرف شد', message: `از «${pkg.name}» ${fmtNum(pctRaw, 0)}٪ مصرف شده و تنها ${fmtNum(rem, 2)} GB باقی مانده است.` });
-    } else if (pctRaw >= 75 && rules.w75) {
-      alerts.push({ key: 'pkg-75', level: 'warn', icon: 'bell', title: '۷۵٪ حجم بسته فعال مصرف شد', message: `از «${pkg.name}» حدود ${fmtNum(Math.max(0, 100 - pctRaw), 0)}٪ باقی مانده؛ برای جلوگیری از اتمام ناگهانی، مصرف را مدیریت کنید.` });
-    } else if (pctRaw >= 50 && rules.w50) {
-      alerts.push({ key: 'pkg-50', level: 'info', icon: 'info', title: 'نیمه راه بسته فعال', message: `نیمی از حجم «${pkg.name}» مصرف شده است؛ ${fmtNum(rem, 1)} GB باقی مانده.` });
-    }
+    if (pkg) {
+      const pctRaw = pkg.totalGb > 0 ? (pkg.usedGb / pkg.totalGb) * 100 : 0;
+      const rem = Math.max(0, pkg.totalGb - pkg.usedGb);
+      const left = daysLeftOf(pkg);
+      const cap = effectiveDailyCap(pkg);
+      const todayPkg = todayUsageGb(pkg.id);
 
-    // Daily cap of the active package.
-    const capPct = cap > 0 ? (todayPkg / cap) * 100 : 0;
-    if (capPct >= 100) {
-      alerts.push({ key: 'daily-cap', level: 'danger', icon: 'zap', title: 'سقف مصرف روزانه رد شد', message: `امروز ${fmtNum(todayPkg, 2)} GB از سقف ${fmtNum(cap, 1)} GB برای «${pkg.name}» مصرف شده است.` });
-    } else if (capPct >= 80) {
-      alerts.push({ key: 'daily-cap-near', level: 'warn', icon: 'zap', title: 'نزدیک به سقف مصرف روزانه', message: `${fmtNum(capPct, 0)}٪ سقف روزانه «${pkg.name}» مصرف شده (${fmtNum(todayPkg, 2)} از ${fmtNum(cap, 1)} GB).` });
-    }
+      // Active package thresholds: only the highest reached & enabled tier fires.
+      if (pctRaw >= 90 && rules.w90) {
+        alerts.push({ key: 'pkg-90', level: 'danger', icon: 'alert', title: '۹۰٪ حجم بسته فعال مصرف شد', message: `از «${pkg.name}» ${fmtNum(pctRaw, 0)}٪ مصرف شده و تنها ${fmtNum(rem, 2)} GB باقی مانده است.` });
+      } else if (pctRaw >= 75 && rules.w75) {
+        alerts.push({ key: 'pkg-75', level: 'warn', icon: 'bell', title: '۷۵٪ حجم بسته فعال مصرف شد', message: `از «${pkg.name}» حدود ${fmtNum(Math.max(0, 100 - pctRaw), 0)}٪ باقی مانده؛ برای جلوگیری از اتمام ناگهانی، مصرف را مدیریت کنید.` });
+      } else if (pctRaw >= 50 && rules.w50) {
+        alerts.push({ key: 'pkg-50', level: 'info', icon: 'info', title: 'نیمه راه بسته فعال', message: `نیمی از حجم «${pkg.name}» مصرف شده است؛ ${fmtNum(rem, 1)} GB باقی مانده.` });
+      }
 
-    // Validity of the active package.
-    if (left === 0) {
-      alerts.push({ key: 'pkg-expired', level: 'warn', icon: 'clock', title: 'اعتبار بسته فعال به پایان رسیده', message: `اعتبار «${pkg.name}» در ${formatKeyShort(pkg.endDate)} تمام شده است.` });
-    } else if (left <= 2) {
-      alerts.push({ key: 'pkg-expiring', level: 'warn', icon: 'clock', title: 'بسته فعال به‌زودی تمام می‌شود', message: `تنها ${fmtNum(left, 0)} روز از اعتبار «${pkg.name}» باقی مانده است.` });
+      // Daily cap of the active package.
+      const capPct = cap > 0 ? (todayPkg / cap) * 100 : 0;
+      if (capPct >= 100) {
+        alerts.push({ key: 'daily-cap', level: 'danger', icon: 'zap', title: 'سقف مصرف روزانه رد شد', message: `امروز ${fmtNum(todayPkg, 2)} GB از سقف ${fmtNum(cap, 1)} GB برای «${pkg.name}» مصرف شده است.` });
+      } else if (capPct >= 80) {
+        alerts.push({ key: 'daily-cap-near', level: 'warn', icon: 'zap', title: 'نزدیک به سقف مصرف روزانه', message: `${fmtNum(capPct, 0)}٪ سقف روزانه «${pkg.name}» مصرف شده (${fmtNum(todayPkg, 2)} از ${fmtNum(cap, 1)} GB).` });
+      }
+
+      // Validity of the active package.
+      if (left === 0) {
+        alerts.push({ key: 'pkg-expired', level: 'warn', icon: 'clock', title: 'اعتبار بسته فعال به پایان رسیده', message: `اعتبار «${pkg.name}» در ${formatKeyShort(pkg.endDate)} تمام شده است.` });
+      } else if (left <= 2) {
+        alerts.push({ key: 'pkg-expiring', level: 'warn', icon: 'clock', title: 'بسته فعال به‌زودی تمام می‌شود', message: `تنها ${fmtNum(left, 0)} روز از اعتبار «${pkg.name}» باقی مانده است.` });
+      }
     }
 
     // App quotas.
@@ -1263,7 +1261,7 @@
 
     // Other packages close to expiry.
     for (const p of state.packages) {
-      if (p.id === pkg.id) continue;
+      if (pkg && p.id === pkg.id) continue;
       const l = daysLeftOf(p);
       if (l <= 2) {
         alerts.push({ key: `pkg-${p.id}-expiry`, level: 'warn', icon: 'clock', title: 'اعتبار یک بسته رو به پایان است', message: `«${p.name}» ${l > 0 ? `تنها ${fmtNum(l, 0)} روز دیگر` : 'همین امروز'} اعتبار دارد.` });
@@ -1369,7 +1367,14 @@
     if (!panel) return;
     const alerts = computeAlerts();
     if (!alerts.length) {
-      panel.innerHTML = `<div class="alert-item good">
+      const noData = state.packages.length === 0 && state.apps.length === 0;
+      panel.innerHTML = noData
+        ? `<div class="alert-item info">
+        <span class="alert-ic">${icon('info')}</span>
+        <div class="alert-copy"><strong>هنوز داده‌ای ثبت نشده است</strong><p>برای نمایش هشدارها و وضعیت مصرف، ابتدا یک بسته اینترنت یا برنامه تحت پایش اضافه کنید.</p></div>
+        <span class="badge badge-accent">خالی</span>
+      </div>`
+        : `<div class="alert-item good">
         <span class="alert-ic">${icon('shield')}</span>
         <div class="alert-copy"><strong>همه چیز تحت کنترل است</strong><p>در حال حاضر هیچ هشدار فعالی وجود ندارد؛ مصرف بسته‌ها و برنامه‌ها در محدوده تعیین‌شده است.</p></div>
         <span class="badge badge-ok">سالم</span>
@@ -1436,8 +1441,14 @@
     const table = $('logsTableBody');
     const cards = $('logsCards');
     if (!shown.length) {
-      table.innerHTML = `<tr><td colspan="7" class="logs-empty">رکوردی مطابق جستجو یا فیلتر فعلی پیدا نشد. با دکمه «ثبت مصرف» اولین رکورد را اضافه کنید.</td></tr>`;
-      cards.innerHTML = `<div class="logs-empty-card">رکوردی مطابق جستجو یا فیلتر فعلی پیدا نشد.</div>`;
+      const noLogs = state.logs.length === 0;
+      const emptyMsg = noLogs
+        ? (state.packages.length === 0
+          ? 'هنوز رکوردی ثبت نشده است؛ ابتدا یک بسته اینترنت اضافه کنید و سپس با دکمه «ثبت مصرف» اولین مصرف را ثبت نمایید.'
+          : 'هنوز رکوردی ثبت نشده است. با دکمه «ثبت مصرف» اولین رکورد را اضافه کنید.')
+        : 'رکوردی مطابق جستجو یا فیلتر فعلی پیدا نشد.';
+      table.innerHTML = `<tr><td colspan="7" class="logs-empty">${emptyMsg}</td></tr>`;
+      cards.innerHTML = `<div class="logs-empty-card">${emptyMsg}</div>`;
       return;
     }
     const dateLabel = (iso) => {
@@ -1767,6 +1778,10 @@
     if (appId && apps.some((a) => a.id === appId)) appSel.value = appId;
   }
   function openLogModal(preset = {}) {
+    if (!state.packages.length) {
+      toast('هنوز بسته‌ای ثبت نشده است؛ ابتدا از بخش «بسته‌ها» یک بسته اینترنت اضافه کنید.', 'warn', 'box');
+      return;
+    }
     let device = preset.device;
     if (!device) device = ui.deviceFilter !== 'all' ? ui.deviceFilter : 'windows';
     $('logDevice').value = device === 'android' ? 'android' : 'windows';
@@ -1895,10 +1910,6 @@
   function deletePackage(id) {
     const p = getPackageById(id);
     if (!p) return;
-    if (state.packages.length <= 1) {
-      toast('حداقل یک بسته باید باقی بماند؛ به‌جای حذف، آن را ویرایش کنید.', 'warn', 'alert');
-      return;
-    }
     askConfirm({
       title: 'حذف بسته اینترنت',
       message: `بسته «${p.name}» حذف می‌شود. رکوردهای مصرف مرتبط با آن در تاریخچه باقی می‌مانند.`,
@@ -1906,7 +1917,7 @@
       icon: 'trash',
       onConfirm: () => {
         state.packages = state.packages.filter((x) => x.id !== id);
-        if (state.activePackageId === id) state.activePackageId = state.packages[0].id;
+        if (state.activePackageId === id) state.activePackageId = state.packages.length ? state.packages[0].id : '';
         commit();
         toast(`بسته «${p.name}» حذف شد.`, 'ok', 'trash');
       }
@@ -1993,6 +2004,10 @@
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
   function exportCsv() {
+    if (!state.logs.length) {
+      toast('رکوردی برای خروجی CSV وجود ندارد.', 'warn', 'download');
+      return;
+    }
     const rows = [['تاریخ', 'ساعت', 'دستگاه', 'بسته', 'برنامه', 'مقدار (GB)', 'یادداشت']];
     for (const l of state.logs) {
       const d = new Date(l.date);
@@ -2028,7 +2043,6 @@
       return;
     }
     next.updatedAt = new Date().toISOString();
-    next.isSample = false;
     state = next;
     saveLocal();
     applyTheme(state.theme);
@@ -2040,17 +2054,21 @@
   function resetData() {
     askConfirm({
       title: 'بازنشانی اطلاعات',
-      message: 'همه بسته‌ها، برنامه‌ها و رکوردهای فعلی با داده‌های نمونه جایگزین می‌شوند. این عملیات قابل بازگشت نیست؛ در صورت نیاز ابتدا بکاپ بگیرید.',
-      confirmLabel: 'بازنشانی',
+      message: 'همه بسته‌ها، برنامه‌ها و رکوردهای مصرف پاک می‌شوند و برنامه خالی می‌شود. این عملیات قابل بازگشت نیست؛ در صورت نیاز ابتدا بکاپ بگیرید.',
+      confirmLabel: 'پاک کردن همه داده‌ها',
       icon: 'refresh',
       onConfirm: () => {
+        const theme = state.theme;
+        const rules = { ...state.rules };
         state = normalizeState(makeDefaultState());
+        state.theme = theme;
+        state.rules = rules;
         saveLocal();
         applyTheme(state.theme);
         renderAll();
         updateConnectionUI();
         pushState();
-        toast('اطلاعات به حالت نمونه بازگشت.', 'ok', 'refresh');
+        toast('همه بسته‌ها، برنامه‌ها و رکوردها پاک شدند.', 'ok', 'refresh');
       }
     });
   }
@@ -2274,10 +2292,20 @@
     renderLogs();
     renderAlerts();
     $('navPkgCount').textContent = fmtNum(state.packages.length, 0);
+    updateDataSummary();
     settingsSig = computeSettingsSig();
     if (ui.tab === 'settings') renderSettings();
     updateChrome();
     updateSyncMeta();
+  }
+
+  function updateDataSummary() {
+    const total = state.packages.reduce((s, p) => s + (Number(p.usedGb) || 0), 0);
+    const set = (id, value) => { const el = $(id); if (el) el.textContent = value; };
+    set('summaryPackages', fmtNum(state.packages.length, 0));
+    set('summaryApps', fmtNum(state.apps.length, 0));
+    set('summaryLogs', fmtNum(state.logs.length, 0));
+    set('summaryTotal', `${fmtNum(total, 2)} GB`);
   }
 
   // ---------- Actions & events ----------

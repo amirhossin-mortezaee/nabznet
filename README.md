@@ -15,9 +15,9 @@
 
 > **نبض نت** یک اپلیکیشن فارسی و کاملاً راست‌به‌چپ برای پایش و مدیریت حجم اینترنت روی **ویندوز** و **اندروید** (به‌همراه نسخه وب/PWA) است؛ با رابط کاربری شیشه‌ای و تیره، چهار تم نئونی، داشبورد لحظه‌ای، هشدارهای هوشمند و همگام‌سازی خودکار بین کامپیوتر و گوشی روی وای‌فای خانگی.
 
-**نسخه فعلی:** `2.0.1`
+**نسخه فعلی:** `2.0.2`
 
-**دانلود مستقیم APK اندروید:** [NabzNet-Android-2.0.1.apk](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.1/NabzNet-Android-2.0.1.apk) — [نسخه همیشهٔ جدید (latest)](https://github.com/amirhossin-mortezaee/nabznet/releases/latest/download/NabzNet-Android-latest.apk)
+**دانلود مستقیم APK اندروید:** [NabzNet-Android-2.0.2.apk](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.2/NabzNet-Android-2.0.2.apk) — [نسخه همیشهٔ جدید (latest)](https://github.com/amirhossin-mortezaee/nabznet/releases/latest/download/NabzNet-Android-latest.apk)
 
 ## فهرست مطالب
 
@@ -39,18 +39,18 @@
 
 | پلتفرم | دریافت | توضیحات |
 | --- | --- | --- |
-| **ویندوز (نصب‌کننده)** | [NabzNet-Setup-2.0.1-x64.exe](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.1/NabzNet-Setup-2.0.1-x64.exe) | نصب‌کننده ویندوز x64 (انتخاب مسیر نصب، میان‌بر دسکتاپ و منوی شروع) |
-| **ویندوز (پرتابل)** | [NabzNet-Portable-2.0.1-x64.exe](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.1/NabzNet-Portable-2.0.1-x64.exe) | بدون نیاز به نصب؛ مناسب اجرا از حافظه فلش |
-| **اندروید** | **[دانلود مستقیم APK](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.1/NabzNet-Android-2.0.1.apk)** — [نسخه latest](https://github.com/amirhossin-mortezaee/nabznet/releases/latest/download/NabzNet-Android-latest.apk) | اپلیکیشن اندروید ۸ به بالا (API 26+) — امضاشده با کلید انتشار پایدار |
+| **ویندوز (نصب‌کننده)** | [NabzNet-Setup-2.0.2-x64.exe](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.2/NabzNet-Setup-2.0.2-x64.exe) | نصب‌کننده ویندوز x64 (انتخاب مسیر نصب، میان‌بر دسکتاپ و منوی شروع) |
+| **ویندوز (پرتابل)** | [NabzNet-Portable-2.0.2-x64.exe](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.2/NabzNet-Portable-2.0.2-x64.exe) | بدون نیاز به نصب؛ مناسب اجرا از حافظه فلش |
+| **اندروید** | **[دانلود مستقیم APK](https://github.com/amirhossin-mortezaee/nabznet/releases/download/v2.0.2/NabzNet-Android-2.0.2.apk)** — [نسخه latest](https://github.com/amirhossin-mortezaee/nabznet/releases/latest/download/NabzNet-Android-latest.apk) | اپلیکیشن اندروید ۸ به بالا (API 26+) — امضاشده با کلید انتشار پایدار |
 | **وب / PWA** | [amirhossin-mortezaee.github.io/nabznet](https://amirhossin-mortezaee.github.io/nabznet/) | بدون نصب؛ از منوی مرورگر گزینه «نصب برنامه / Add to Home screen» را بزنید |
 
 **نصب APK اندروید (گام‌به‌گام):**
 
-1. لینک **دانلود مستقیم APK** را روی گوشی باز کنید تا فایل `NabzNet-Android-2.0.1.apk` دانلود شود. (اگر مرورگر هشدار «فایل ممکن است به دستگاه آسیب بزند» نشان داد، دانلود را ادامه دهید.)
+1. لینک **دانلود مستقیم APK** را روی گوشی باز کنید تا فایل `NabzNet-Android-2.0.2.apk` دانلود شود. (اگر مرورگر هشدار «فایل ممکن است به دستگاه آسیب بزند» نشان داد، دانلود را ادامه دهید.)
 2. فایل دانلودشده را از اعلان دانلود یا برنامه Files باز کنید.
 3. اگر گوشی اجازه نصب از این منبع را نخواست، گزینه **Settings / تنظیمات** را بزنید و **«نصب از منابع ناشناس / Install unknown apps»** را برای مرورگر یا برنامه Files فعال کنید.
 4. اگر Play Protect هشدار داد، روی **More info** و سپس **Install anyway** بزنید.
-5. اگر نسخه قبلی `2.0.0` (که با کلید debug امضا شده بود) روی گوشی نصب است، به‌دلیل تغییر کلید امضا ابتدا آن را حذف کنید و سپس `2.0.1` را نصب کنید. نسخه‌های بعدی با همین کلید پایدار قابل به‌روزرسانی روی هم هستند.
+5. اگر نسخه قبلی `2.0.0` (که با کلید debug امضا شده بود) روی گوشی نصب است، به‌دلیل تغییر کلید امضا ابتدا آن را حذف کنید و سپس `2.0.2` را نصب کنید. نسخه‌های بعدی با همین کلید پایدار قابل به‌روزرسانی روی هم هستند.
 
 **نکات نصب:**
 
@@ -286,7 +286,7 @@ npm test
 - **بدون ابر، حساب کاربری یا تله‌متری:** هیچ داده‌ای به سرور بیرونی ارسال نمی‌شود و برنامه هیچ ابزار ردیابی ندارد. نسخه وب روی GitHub Pages فقط فایل‌های استاتیک را ارائه می‌کند و داده‌های شما در مرورگر خودتان می‌ماند.
 - **API شبکه محلی احراز هویت ندارد:** سرور محلی روی پورت `8765` به شبکه محلی گوش می‌دهد و هر دستگاهی که به آن دسترسی داشته باشد می‌تواند داده‌ها را بخواند یا تغییر دهد. بنابراین از آن فقط در **شبکه‌های مورد اعتماد** (وای‌فای خانه) استفاده کنید، پورت را روی اینترنت باز نکنید و در شبکه‌های عمومی مانند کافه‌ها یا هتل‌ها برنامه را اجرا نکنید.
 - **باینری‌های ویندوز امضای دیجیتال ندارند:** ممکن است Windows SmartScreen هنگام اجرا هشدار دهد. در صورت اطمینان از منبع دانلود (همین مخزن GitHub)، روی **More info** و سپس **Run anyway** کلیک کنید.
-- **APK اندروید با کلید امضای اختصاصی NabzNet منتشر می‌شود:** این کلید در GitHub Secrets نگهداری می‌شود و در مخزن قرار ندارد. برای نصب مستقیم باید «نصب از منابع ناشناس» را فعال کنید. نسخه `2.0.0` قبلاً با کلید debug موقت ساخته شده بود؛ برای مهاجرت به `2.0.1` ابتدا نسخه قبلی را حذف کنید.
+- **APK اندروید با کلید امضای اختصاصی NabzNet منتشر می‌شود:** این کلید در GitHub Secrets نگهداری می‌شود و در مخزن قرار ندارد. برای نصب مستقیم باید «نصب از منابع ناشناس» را فعال کنید. نسخه `2.0.0` قبلاً با کلید debug موقت ساخته شده بود؛ برای مهاجرت به `2.0.2` ابتدا نسخه قبلی را حذف کنید.
 - **پشتیبان‌ها را در جای امن نگه دارید:** فایل بکاپ JSON شامل اطلاعات بسته‌ها و تاریخچه مصرف شماست.
 
 ---
